@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>限界大学生</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* 配色: 夜のインディゴ地に、クリーム色のパネル。ヒロインはピンクと黄色。
+   レイアウト: 左にステージとステータス、右に行動コマンド（スマホは縦積み） */
+:root{
+  --ink:#2a2540; --bg:#2b2250; --bg2:#3a2d6b; --panel:#fff6e0; --panel2:#ffe9b8;
+  --pink:#ff6fa5; --yellow:#ffd23f; --mint:#3ddc97; --blue:#4aa3ff; --red:#ff4d5e; --violet:#8b5cf6; --orange:#ff9f43;
+  --f:'DotGothic16','Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif;
+  --h:'Press Start 2P','DotGothic16',monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--f);color:var(--ink);background:var(--bg);
+  background-image:linear-gradient(45deg,rgba(255,255,255,.04) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.04) 75%),linear-gradient(45deg,rgba(255,255,255,.04) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.04) 75%);
+  background-size:24px 24px;background-position:0 0,12px 12px;font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+body.limit{animation:redbg 1.1s ease-in-out infinite alternate}
+@keyframes redbg{from{background-color:#4a1228}to{background-color:#8a1530}}
+.wrap{max-width:1040px;margin:0 auto;padding:12px 12px 24px}
+.screen{display:none}.screen.on{display:block}
+button{font-family:inherit}
+.px{background:var(--panel);border:4px solid var(--ink);border-radius:6px;box-shadow:5px 5px 0 var(--ink);padding:10px}
+h1,h2,h3{margin:0}
+.btn{font:inherit;font-size:16px;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:6px;padding:10px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .05s;touch-action:manipulation}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible,.act:focus-visible,.mini:focus-visible,.opt:focus-visible{outline:3px dashed var(--pink);outline-offset:3px}
+.btn[disabled]{background:#d8cfbb;color:#8b8370;border-color:#8b8370;box-shadow:0 2px 0 #8b8370;cursor:not-allowed}
+.btn.big{font-size:19px;padding:12px 18px;width:100%}
+.btn.pink{background:var(--pink);color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.btn.mint{background:var(--mint)}
+.btn.blue{background:var(--blue);color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.btn.ghost{background:#fff}
+.mini{font:inherit;font-size:12px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:3px 8px;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.mini:active{transform:translateY(2px);box-shadow:none}
+#snd{position:fixed;top:8px;right:8px;z-index:50}
+
+/* タイトル */
+#s-title .box{max-width:560px;margin:0 auto;text-align:center}
+.logo{font-size:44px;line-height:1.1;letter-spacing:2px;color:var(--yellow);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),0 5px 0 var(--pink);margin:10px 0 4px}
+.sub{color:#fff;font-size:17px;text-shadow:2px 2px 0 var(--ink);margin-bottom:12px}
+.cv-wrap{border:4px solid var(--ink);border-radius:6px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;background:#000;line-height:0;position:relative}
+canvas.pix{width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.menu{display:grid;gap:12px;margin:16px auto 0;max-width:340px}
+.hs{margin-top:16px;text-align:left}
+.hs h3{font-size:14px;margin-bottom:6px}
+.hs ol{margin:0;padding-left:22px;font-size:14px}
+.hs li{margin:2px 0}
+.note{color:#cfc6ee;font-size:12px;margin-top:12px}
+
+/* 説明・図鑑 共通 */
+.page{max-width:720px;margin:0 auto}
+.page h2{font-size:22px;margin-bottom:8px}
+.page .px{margin-bottom:14px}
+.how li{margin:6px 0}
+.how h3{font-size:16px;margin:0 0 4px;background:var(--yellow);display:inline-block;padding:0 8px;border:2px solid var(--ink);border-radius:4px}
+.how ul{margin:6px 0 0;padding-left:20px}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.zc{border:3px solid var(--ink);border-radius:6px;padding:8px 10px;background:#fff;box-shadow:3px 3px 0 var(--ink);min-height:112px}
+.zc .zn{font-size:16px;font-weight:bold}
+.zc .zd{font-size:12px;margin-top:4px;color:#4b4568}
+.zc .zs{font-size:11px;margin-top:6px;color:#6b6488}
+.zc.lock{background:#d8d2e4;color:#6b6488}
+.zc .bar{height:8px;border:2px solid var(--ink);margin-bottom:6px}
+
+/* セットアップ */
+.field{margin:14px 0}
+.field label.t{display:block;font-size:15px;margin-bottom:6px;background:var(--yellow);padding:0 8px;border:2px solid var(--ink);border-radius:4px;width:max-content}
+.in{font:inherit;font-size:18px;width:100%;padding:8px 10px;border:3px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+.in:focus-visible{outline:3px dashed var(--pink);outline-offset:2px}
+.opts{display:grid;gap:8px}
+.opt{display:block;text-align:left;font:inherit;background:#fff;border:3px solid var(--ink);border-radius:6px;padding:8px 10px;cursor:pointer;box-shadow:0 3px 0 var(--ink);color:var(--ink)}
+.opt b{font-size:16px}.opt small{display:block;font-size:12px;color:#5a5478;margin-top:2px}
+.opt[aria-pressed=true]{background:var(--pink);color:#fff;box-shadow:0 3px 0 var(--ink),inset 0 0 0 3px #fff}
+.opt[aria-pressed=true] small{color:#fff}
+.hairs{display:flex;gap:10px;flex-wrap:wrap}
+.hair{width:44px;height:44px;border:3px solid var(--ink);border-radius:6px;cursor:pointer;box-shadow:0 3px 0 var(--ink);padding:0}
+.hair[aria-pressed=true]{outline:4px solid var(--pink);outline-offset:2px}
+
+/* ゲーム画面 */
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}.col-r{position:sticky;top:10px}}
+.hud-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.date{font-size:20px;background:var(--ink);color:var(--yellow);padding:2px 10px;border-radius:4px;font-family:var(--f)}
+.left{margin-left:auto;font-size:13px}
+.hud-btns{display:flex;gap:6px;width:100%}
+.timeline{display:flex;gap:1px;margin-top:8px;height:14px;border:2px solid var(--ink);border-radius:3px;overflow:hidden;background:#fff}
+.timeline i{flex:1;background:#e9e2cf}
+.timeline i.y1{background:#ffb6d0}.timeline i.y2{background:#9fd4ff}.timeline i.y3{background:#9be37a}.timeline i.y4{background:#ffd88a}
+.timeline i.fut{filter:grayscale(1) brightness(1.35);opacity:.45}
+.timeline i.now{background:var(--ink)!important;opacity:1;filter:none}
+.timeline i.sep{margin-left:2px}
+.stage{padding:0;position:relative;overflow:hidden;line-height:0;background:#000;margin-top:12px}
+.stage.limit{animation:shake .22s steps(2) infinite}
+@keyframes shake{0%{transform:translate(1px,0)}50%{transform:translate(-1px,1px)}100%{transform:translate(0,-1px)}}
+.stage canvas{width:100%}
+.warn{position:absolute;left:0;right:0;top:0;background:rgba(255,31,61,.88);color:#fff;font-size:13px;line-height:1.4;padding:4px 8px;display:none;border-bottom:3px solid var(--ink);text-shadow:1px 1px 0 var(--ink)}
+.limit .warn{display:block}
+.warn b{background:#fff;color:#e0203a;padding:0 5px;margin-right:6px;border-radius:2px;animation:blinkt .6s steps(2) infinite}
+@keyframes blinkt{50%{opacity:.35}}
+.bubble{position:absolute;left:8px;right:8px;top:8px;background:#fff;border:3px solid var(--ink);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.45;display:none;box-shadow:3px 3px 0 var(--ink)}
+.bubble.on{display:block;animation:pop .18s ease-out}
+.stag{position:absolute;right:6px;bottom:6px;line-height:1.2;font-size:12px;background:var(--ink);color:#fff;padding:2px 8px;border-radius:3px;display:none}
+.limit .bubble{top:40px}
+.col-r.busy{pointer-events:none;opacity:.55}
+.stats{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.st{display:flex;gap:8px;align-items:flex-start;position:relative;min-width:0}
+.st.wide{grid-column:1/-1}
+.ico{width:24px;height:24px;image-rendering:pixelated;flex:none;margin-top:2px}
+.st-b{flex:1;min-width:0}
+.st-l{display:flex;justify-content:space-between;font-size:13px;gap:6px}
+.st-l b{font-family:var(--f);font-size:15px;white-space:nowrap}
+.st-s{font-size:11px;color:#6b6488;line-height:1.3;margin-top:1px}
+.gauge{height:14px;border:3px solid var(--ink);border-radius:3px;background:#fff;position:relative;overflow:hidden}
+.gauge i{display:block;height:100%;width:0;transition:width .5s steps(14);background:var(--c,#3ddc97);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 2px,transparent 2px 8px)}
+.gauge.hp i{--c:#ff5a6e}.gauge.mp i{--c:#ffcc33}.gauge.cr i{--c:#4aa3ff}.gauge.jb i{--c:#8b5cf6}.gauge.sc i{--c:#ff6fa5}.gauge.sl i{--c:#6b7bd6}
+.gauge.low{border-color:#e0203a;animation:gblink .5s steps(2) infinite}
+.gauge.low i{background-color:#e0203a;--c:#e0203a}
+@keyframes gblink{50%{background:#ffd0d6}}
+.gauge u{position:absolute;top:0;bottom:0;background:rgba(61,220,151,.35);border-left:2px dashed #1a8f5e;border-right:2px dashed #1a8f5e}
+.mbar{display:flex;gap:4px;margin-top:3px}
+.mbar span{flex:1;font-size:10px;line-height:1.1}
+.mbar .gauge{height:7px;border-width:2px;margin-top:1px}
+.mbar .gauge i{transition-timing-function:ease}
+#v-money.neg{color:#e0203a}
+.fd{position:absolute;right:0;top:-6px;font-size:14px;font-weight:bold;pointer-events:none;animation:fdup 1.2s ease-out forwards;text-shadow:1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff;z-index:5;white-space:nowrap}
+.fd.up{color:#16a362}.fd.dn{color:#e0203a}
+@keyframes fdup{0%{opacity:0;transform:translateY(8px)}15%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.acts h3{font-size:16px;margin-bottom:8px}
+.acts .hint{font-size:12px;color:#5a5478;margin:-2px 0 8px}
+.actgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.act{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center;text-align:left;font:inherit;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:6px;padding:6px 8px;box-shadow:0 3px 0 var(--ink);cursor:pointer;position:relative;touch-action:manipulation;min-width:0}
+.act:hover{background:#fffbea}
+.act:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.act[disabled]{background:#e4dfd0;color:#8b8370;cursor:not-allowed;box-shadow:0 1px 0 #8b8370;border-color:#8b8370}
+.act[disabled] .tile{filter:grayscale(1) opacity(.6)}
+.tile{width:42px;height:42px;display:grid;place-items:center;font-size:21px;color:#fff;border:3px solid var(--ink);border-radius:4px;text-shadow:2px 2px 0 rgba(0,0,0,.35);line-height:1}
+.act .nm{font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.chip{font-size:11px;line-height:1.2;padding:1px 4px;border-radius:3px;border:2px solid var(--ink);background:#eee;white-space:nowrap}
+.chip.up{background:#b8f5d0}.chip.dn{background:#ffc2c9}
+.cnt{position:absolute;top:-9px;right:-7px;background:var(--pink);color:#fff;border:2px solid var(--ink);border-radius:50%;width:24px;height:24px;display:none;place-items:center;font-size:13px}
+.act.sel .cnt{display:grid}
+.act.sel{box-shadow:0 3px 0 var(--ink),inset 0 0 0 3px var(--pink)}
+.act .why{font-size:11px;color:#8b6a3a;margin-top:2px}
+.act .tired{font-size:11px;color:#c0602a;margin-top:2px}
+.act.weird{border-style:dashed;border-color:#e0203a;background:#ffeef0}
+.act.weird .tile{background:repeating-linear-gradient(45deg,#e0203a 0 6px,#8a1530 6px 12px)!important;animation:wob .4s steps(2) infinite}
+@keyframes wob{50%{transform:rotate(6deg)}}
+.dock{margin-top:12px;position:sticky;bottom:8px;z-index:6}
+.queue{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.slot{height:56px;border:3px dashed #9a92b8;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;background:#fff;color:#8b8370;padding:0 4px;text-align:center;line-height:1.2;font-family:inherit;cursor:default;min-width:0}
+.slot.f{border-style:solid;border-color:var(--ink);color:var(--ink);cursor:pointer}
+.slot .tile{width:30px;height:30px;font-size:15px;flex:none;border-width:2px}
+.slot span.n{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* モーダル */
+.ov{position:fixed;inset:0;background:rgba(20,12,45,.74);display:none;align-items:center;justify-content:center;padding:14px;z-index:40;overflow:auto}
+.ov.on{display:flex}
+.card{background:var(--panel);border:4px solid var(--ink);border-radius:8px;box-shadow:7px 7px 0 var(--ink);width:100%;max-width:520px;padding:14px 16px;margin:auto;max-height:calc(100vh - 28px);overflow:auto;animation:pop .22s ease-out}
+.card.shk{animation:pop .22s ease-out,shk .4s steps(4) .2s 1}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+@keyframes shk{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.ev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
+.ev-tag{background:var(--ink);color:#fff;padding:1px 8px;border-radius:3px}
+.card.bad .ev-tag{background:#e0203a}.card.good .ev-tag{background:#16a362}.card.lucky .ev-tag{background:#e69a1a}.card.secret .ev-tag{background:#8b5cf6}.card.sys .ev-tag{background:#4aa3ff}
+.card.lucky,.card.secret{background:linear-gradient(135deg,#fff6e0,#fff0a8,#fff6e0);background-size:200% 200%;animation:pop .22s ease-out,shine 2s linear infinite}
+@keyframes shine{to{background-position:100% 100%}}
+.ev-title{font-size:24px;margin:8px 0 4px}
+.ev-text{margin:6px 0 10px;font-size:15px;line-height:1.65}
+.ev-comment{margin:10px 0 4px;padding:8px 10px;background:#fff;border:3px solid var(--ink);border-radius:6px;font-size:14px;position:relative}
+.ev-comment:before{content:'ツッコミ';position:absolute;top:-11px;left:8px;background:var(--yellow);border:2px solid var(--ink);border-radius:3px;font-size:10px;padding:0 5px}
+.card .chips{margin:8px 0}
+.card .chip{font-size:13px;padding:2px 6px}
+.choices{display:grid;gap:8px;margin-top:10px}
+.choices .btn{text-align:left;font-size:15px;background:#fff;line-height:1.35}
+.choices .btn:hover{background:var(--yellow)}
+.choices .btn.wd{border-style:dashed;border-color:#e0203a;background:#ffeef0}
+.choices .btn .l{display:inline-block;width:1.6em;color:var(--pink);font-weight:bold}
+.card .next{margin-top:10px}
+.big-n{font-size:34px;color:var(--ink);font-family:var(--h)}
+.res{display:grid;gap:4px;margin:8px 0;font-size:14px}
+.res div{display:flex;justify-content:space-between;border-bottom:2px dotted #c9bfa0;padding:2px 0}
+.hist{max-height:55vh;overflow:auto;border:3px solid var(--ink);border-radius:6px;background:#fff;padding:6px 10px;font-size:13px}
+.hist p{margin:6px 0;padding-bottom:6px;border-bottom:1px dotted #bbb}
+.hist b{color:#e0203a}
+
+/* エンディング */
+.end-name{font-size:30px;line-height:1.25;text-align:center;margin:10px 0 6px;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
+.end-sub{text-align:center;font-size:13px;color:#fff;font-family:var(--h);letter-spacing:1px;text-shadow:2px 2px 0 var(--ink);font-size:11px}
+.new{display:inline-block;background:var(--red);color:#fff;border:2px solid var(--ink);padding:0 8px;border-radius:3px;animation:blinkt .6s steps(2) infinite;font-size:12px;margin-left:6px;vertical-align:middle}
+.endgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0}
+.endgrid div{display:flex;justify-content:space-between;gap:6px;border-bottom:2px dotted #c9bfa0;padding:3px 0;font-size:14px}
+.endgrid b{white-space:nowrap}
+.degree{margin:8px 0}
+.degree .gauge{height:22px}
+.degree .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:3px}
+.degree .row b{font-size:26px;font-family:var(--f)}
+.score{text-align:center;font-size:26px;margin:6px 0;font-family:var(--f)}
+.score b{font-size:34px;color:#e0203a}
+.review{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:10px 12px;font-size:15px;line-height:1.7;margin:10px 0}
+.share{width:100%;min-height:110px;font:inherit;font-size:13px;padding:8px;border:3px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);resize:vertical}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:520px){.logo{font-size:34px}.btns{grid-template-columns:1fr}.endgrid{grid-template-columns:1fr}.end-name{font-size:26px}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;z-index:90;display:none;border:3px solid #fff}
+#toast.on{display:block;animation:pop .2s}
+.act .nm,.act .why,.act .tired{display:block}
+.act>span:nth-child(2){min-width:0}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<button id="snd" class="mini" aria-label="効果音の切り替え">SE ON</button>
+<div class="wrap">
+
+<section id="s-title" class="screen on">
+ <div class="box">
+  <div class="logo">限界大学生</div>
+  <div class="sub">～ 卒業できる気がしない ～</div>
+  <div class="cv-wrap"><canvas id="cv-title" class="pix" width="240" height="140"></canvas></div>
+  <div class="menu">
+   <button class="btn pink big" id="t-start">はじめる</button>
+   <button class="btn big" id="t-how">遊び方</button>
+   <button class="btn big mint" id="t-zukan">エンディング図鑑</button>
+  </div>
+  <div class="px hs" id="t-hs"></div>
+  <div class="px hs"><h3>世界ランキング TOP10</h3><div id="t-rank"></div></div>
+  <p class="note">大学4年間（全48ヶ月）を生き抜いて、無事に卒業しよう。1プレイ 5〜10分。</p>
+ </div>
+</section>
+
+<section id="s-how" class="screen">
+ <div class="page how">
+  <h2 style="color:#fff;text-shadow:2px 2px 0 var(--ink)">遊び方</h2>
+  <div class="px"><h3>ゴール</h3><ul><li>1年生の4月から4年生の3月まで（全48ヶ月）を過ごし、卒業に必要な<b>124単位</b>を取って卒業しよう。</li><li>最後のステータスと行動の傾向で、12種類のエンディングに分岐します。</li></ul></div>
+  <div class="px"><h3>毎月のすすめかた</h3><ul>
+   <li>1ヶ月につき<b>行動を3つ</b>選んで「今月を過ごす」を押します。同じ行動を重ねるとマンネリで効果が下がります。</li>
+   <li>授業とレポートは<b>授業のある月</b>だけ。夏休み(8月)・春休み(2〜3月)は、バイトやインターンのチャンス。</li>
+   <li>授業・レポートで貯めた「出席点・レポ点」は、7月と1月の<b>学期末に単位へ換算</b>されます。</li>
+   <li>インターンは2年生から、就活は3年生の春から解禁。学年や季節で行動やイベントが変わります。</li></ul></div>
+  <div class="px"><h3>ステータス</h3><ul>
+   <li><b>体力・メンタル</b>：0になるとぶっ倒れます（4回で…）。残りが少ないとゲージが赤く点滅。</li>
+   <li><b>睡眠</b>：1日あたりの睡眠時間。緑のゾーン（6〜8時間）が理想。足りないと毎月じわじわ削られます。</li>
+   <li><b>所持金</b>：毎月、生活費が引かれます。マイナスが続くと…親に連絡が行くかも。</li>
+   <li><b>就活進捗</b>：高いほど内定のチャンス。<b>交友・恋愛</b>は放っておくと自然に減っていきます。</li></ul></div>
+  <div class="px"><h3>限界モード</h3><ul><li>体力かメンタルが一定以下になると突入。画面が赤く揺れ、行動の成功率がダウン。変な選択肢も出現します。</li><li>寝る・遊ぶなどで回復すれば脱出できます。</li></ul></div>
+  <div class="px"><h3>コツ</h3><ul><li>単位は「出席」と「レポート」のバランスが大事。AIは便利ですが、使いすぎは危険です。</li><li>お金・体力・単位・友達、どれか1つに偏ると思わぬエンディングが待っています。</li><li>ごく低確率で隠しイベント、そして伝説のエンディングも…？</li></ul></div>
+  <button class="btn big" data-go="s-title">もどる</button>
+ </div>
+</section>
+
+<section id="s-setup" class="screen">
+ <div class="page">
+  <div class="cv-wrap" style="margin-bottom:12px"><canvas id="cv-setup" class="pix" width="240" height="140"></canvas></div>
+  <div class="px">
+   <h2>入学手続き</h2>
+   <div class="field"><label class="t" for="in-name">なまえ</label><input id="in-name" class="in" maxlength="8" placeholder="（8文字まで）" value="" autocomplete="off"></div>
+   <div class="field"><label class="t">髪の色</label><div class="hairs" id="hairs"></div></div>
+   <div class="field"><label class="t">難易度</label><div class="opts" id="diffs"></div></div>
+   <div class="btns"><button class="btn ghost" data-go="s-title">もどる</button><button class="btn pink" id="s-go">入学する！</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="s-zukan" class="screen">
+ <div class="page">
+  <h2 style="color:#fff;text-shadow:2px 2px 0 var(--ink)">エンディング図鑑</h2>
+  <div class="px" id="z-sum"></div>
+  <div class="zgrid" id="z-grid"></div>
+  <p></p>
+  <button class="btn big" data-go="s-title">もどる</button>
+ </div>
+</section>
+
+<section id="s-game" class="screen">
+ <div class="grid">
+  <div class="col-l">
+   <div class="px hud">
+    <div class="hud-top"><span id="hud-date" class="date">1年目 4月</span><span id="hud-sea" class="left"></span></div>
+    <div id="tl" class="timeline" aria-hidden="true"></div>
+    <div class="hud-btns" style="margin-top:8px"><button id="b-log" class="mini">イベント履歴</button><button id="b-quit" class="mini">やめる</button></div>
+   </div>
+   <div id="stage" class="px stage"><canvas id="cv" class="pix" width="240" height="140"></canvas><div id="warn" class="warn"></div><div id="stag" class="stag"></div><div id="bubble" class="bubble"></div></div>
+   <div class="px stats" id="stats"></div>
+  </div>
+  <div class="col-r">
+   <div class="px acts"><h3>今月の行動を3つ選ぼう</h3><div class="hint" id="act-hint">タップで追加。下の枠をタップで取り消し。</div><div id="acts" class="actgrid"></div></div>
+   <div class="px dock"><div id="queue" class="queue"></div><button id="go" class="btn pink big" disabled>今月を過ごす</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="s-end" class="screen">
+ <div class="page" id="end-box"></div>
+</section>
+
+</div>
+<div id="modal" class="ov" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<script>
+/* ===== ドット絵描画 ===== */
+const W=240,H=140;
+const INK='#2a2540';
+const SKY=['#bfe9ff','#74d3ff','#ffd9a8','#d6e2f2'];
+const GRD=['#8fe06a','#52c85a','#d6b450','#eaf2ff'];
+const HAIRS=['#3a2a2a','#7a4a2b','#e0b04a','#2e5fa8','#d94f8b'];
+const seasonOf=m=>m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:3;
+function R(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function AL(c,a){c.globalAlpha=a}
+const hsh=i=>Math.abs((Math.sin(i*12.9898)*43758.5453)%1);
+
+const OUTFIT={
+  casual:o=>{const s=o.season||0;const top=['#ff9ec4','#6ed0ff','#e08a3c','#7080e0'][s];
+    return {top,pants:'#3b5a9d',shoe:'#fff',deco:P=>{P(7,14,1,5,'#fff');P(10,14,1,5,'#fff');P(6,22,6,3,'rgba(0,0,0,.15)');if(s===3){P(3,13,12,3,'#e63946');P(12,16,3,5,'#e63946')}}}},
+  suit:o=>({top:'#2b2f4a',pants:'#2b2f4a',shoe:'#111',deco:P=>{P(7,14,4,6,'#fff');P(8,15,2,8,'#e63946');P(3,14,3,2,'#1c1f33');P(12,14,3,2,'#1c1f33')}}),
+  apron:o=>({top:'#ffb23f',pants:'#33415c',shoe:'#fff',deco:P=>{P(3,19,12,2,'#2fb36b');P(4,16,4,2,'#fff');P(6,22,6,6,'#2fb36b')},hat:P=>{P(2,-1,14,3,'#2fb36b');P(13,1,5,2,'#2fb36b')}}),
+  office:o=>({top:'#7cc4ff',pants:'#4a4f6a',shoe:'#222',deco:P=>{P(8,14,1,4,'#e63946');P(7,18,4,4,'#fff');P(8,19,2,1,'#e63946')}}),
+  pajamas:o=>({top:'#a8d8ff',pants:'#a8d8ff',shoe:'#ffe3f0',deco:P=>{P(6,18,1,1,'#ffe066');P(10,22,1,1,'#ffe066');P(8,25,1,1,'#ffe066')},hat:P=>{P(3,-2,12,3,'#7a8cff');P(14,-4,3,4,'#7a8cff');P(16,-6,3,3,'#fff')}}),
+  gown:o=>({top:'#1e1e2e',pants:'#1e1e2e',shoe:'#111',deco:P=>{P(2,26,14,11,'#1e1e2e');P(5,14,2,22,'#ffd23f');P(11,14,2,22,'#ffd23f')},hat:P=>{P(1,-3,16,2,'#1e1e2e');P(5,-5,8,3,'#1e1e2e');P(15,-3,1,6,'#ffd23f');P(14,3,3,2,'#ffd23f')}}),
+};
+
+function drawChar(c,cx,by,o){
+  const f=o.f||0,pose=o.pose||'idle',expr=o.expr||'normal';
+  const bob=(pose==='lie'||o.still)?0:Math.round(Math.sin(f/6));
+  const x0=cx-9,y0=by-40+bob;
+  const P=(x,y,w,h,col)=>R(c,x0+x,y0+y,w,h,col);
+  const skin='#ffd9b5',hair=o.hair||HAIRS[0];
+  const out=OUTFIT[o.outfit||'casual'](o);
+  P(4,28,4,9,out.pants);P(10,28,4,9,out.pants);P(3,37,5,3,out.shoe);P(10,37,5,3,out.shoe);
+  P(3,14,12,14,out.top);if(out.deco)out.deco(P);
+  // arms
+  if(pose==='type'){P(0,15,3,6,out.top);P(15,15,3,6,out.top);P(0,21,18,3,out.top);P(7,21,4,3,skin)}
+  else if(pose==='cheer'){P(0,4,3,12,out.top);P(15,4,3,12,out.top);P(0,2,3,2,skin);P(15,2,3,2,skin)}
+  else if(pose==='phone'){P(0,15,3,12,out.top);P(0,27,3,2,skin);P(15,15,3,5,out.top);P(14,11,3,6,out.top);P(13,9,3,3,skin);P(12,3,6,9,'#222');P(13,4,4,7,o.glow||'#7fd0ff')}
+  else if(pose==='mug'){P(0,15,3,12,out.top);P(0,27,3,2,skin);P(15,15,3,6,out.top);P(16,10,3,6,out.top);P(16,8,3,3,skin);P(15,2,6,7,'#ffcf40');P(15,1,6,2,'#fff');P(21,3,2,4,'#ffcf40')}
+  else if(pose==='wave'){P(0,15,3,12,out.top);P(0,27,3,2,skin);if((f>>3)&1){P(15,6,3,10,out.top);P(15,4,3,3,skin)}else{P(15,9,5,3,out.top);P(19,6,3,5,out.top);P(19,4,3,3,skin)}}
+  else{P(0,15,3,12,out.top);P(15,15,3,12,out.top);P(0,27,3,2,skin);P(15,27,3,2,skin)}
+  // head
+  P(2,0,14,5,hair);P(1,2,3,10,hair);P(14,2,3,10,hair);P(3,3,12,12,skin);P(3,3,12,3,hair);P(3,6,2,2,hair);P(13,6,2,2,hair);
+  const e=INK;
+  if(expr==='happy'||expr==='blush'){P(5,9,1,1,e);P(6,8,1,1,e);P(7,9,1,1,e);P(11,9,1,1,e);P(12,8,1,1,e);P(13,9,1,1,e)}
+  else if(expr==='tired'||expr==='sleep'){P(5,9,3,1,e);P(10,9,3,1,e)}
+  else if(expr==='dead'){[5,11].forEach(x=>{P(x,8,1,1,e);P(x+2,8,1,1,e);P(x+1,9,1,1,e);P(x,10,1,1,e);P(x+2,10,1,1,e)})}
+  else if(expr==='panic'){P(4,7,4,4,'#fff');P(5,8,2,2,e);P(10,7,4,4,'#fff');P(11,8,2,2,e);P(16,5,1,3,'#6ec6ff')}
+  else if(expr==='sad'){P(5,8,2,3,e);P(11,8,2,3,e);P(5,8,1,1,'#fff');P(11,8,1,1,'#fff');P(4,7,3,1,e);P(11,7,3,1,e);P(5,11,1,2,'#6ec6ff')}
+  else{P(5,8,2,3,e);P(11,8,2,3,e);P(5,8,1,1,'#fff');P(11,8,1,1,'#fff')}
+  if(o.dark||expr==='tired'||expr==='dead'){P(5,11,3,1,'#8a63a8');P(10,11,3,1,'#8a63a8')}
+  const mc='#c0504d';
+  if(expr==='happy'||expr==='blush'){P(7,12,4,1,mc);P(6,11,1,1,mc);P(11,11,1,1,mc)}
+  else if(expr==='sad'||expr==='tired'){P(7,13,1,1,mc);P(8,12,2,1,mc);P(10,13,1,1,mc)}
+  else if(expr==='dead'){P(7,12,1,1,mc);P(8,13,1,1,mc);P(9,12,1,1,mc);P(10,13,1,1,mc)}
+  else if(expr==='panic'){P(8,12,2,2,'#7a1f2b')}
+  else if(expr==='sleep'){P(8,12,2,1,mc)}
+  else P(8,12,2,1,mc);
+  if(expr==='blush'||o.blush){P(4,11,2,1,'#ff8fa3');P(12,11,2,1,'#ff8fa3')}
+  if(out.hat)out.hat(P);
+  if(o.sweat&&expr!=='panic'){P(16,5,1,3,'#6ec6ff')}
+}
+
+function particles(c,s,f,m){
+  if(m===6){AL(c,.55);for(let i=0;i<26;i++){R(c,(i*37+f*1.2)%W,(i*23+f*5)%H,1,5,'#5a8fd6')}AL(c,1);return}
+  const n=s===1?0:16;
+  for(let i=0;i<n;i++){
+    const x=(i*47+(s===0?f*.7:s===3?f*.25:f*.5)+Math.sin((f+i*9)/12)*7)%W;
+    const y=(i*29+f*(s===3?.5:.8))%H;
+    if(s===0)R(c,x,y,3,2,'#ffb0cc');else if(s===2)R(c,x,y,3,3,i%2?'#e8742a':'#c9a23a');else R(c,x,y,2,2,'#fff');
+  }
+  if(s===1){for(let i=0;i<5;i++)R(c,(i*61+f*.2)%W,6+(i*17)%30,1,1,'#fff')}
+}
+function tree(c,x,s){
+  R(c,x-3,68,7,36,'#7a4a2b');R(c,x-1,68,2,36,'#5b3320');
+  const col=['#ffb7d1','#3fb860','#f08a2b'][s];
+  if(col){R(c,x-20,38,42,28,col);R(c,x-14,30,30,12,col);R(c,x-25,48,8,16,col);R(c,x+19,48,8,16,col);R(c,x-10,44,8,5,'rgba(255,255,255,.35)');R(c,x+6,54,8,5,'rgba(0,0,0,.12)')}
+  else{R(c,x-16,46,4,20,'#7a4a2b');R(c,x+12,46,4,20,'#7a4a2b');R(c,x-18,42,36,4,'#fff');R(c,x-18,44,5,4,'#fff');R(c,x+14,44,5,4,'#fff');R(c,x-8,36,16,8,'#fff')}
+}
+const SEASON_TOP=['#ff9ec4','#6ed0ff','#e08a3c','#7080e0'];
+
+/* ---- 各シーン ---- */
+function sCampus(c,o){
+  const s=seasonOf(o.m),f=o.f;
+  R(c,0,0,W,H,SKY[s]);
+  if(s===1){R(c,196,8,20,20,'#fff4a8');R(c,194,10,24,16,'#fff4a8');R(c,198,6,16,24,'#fff4a8')}
+  if(s===2){R(c,0,60,W,30,'#ffc48a')}
+  for(let i=0;i<3;i++){const cx=((i*100+f*.25)%300)-50,cy=12+i*12;R(c,cx,cy,30,6,'#fff');R(c,cx+6,cy-4,18,5,'#fff')}
+  R(c,0,84,W,20,s===3?'#d5e3f2':s===2?'#cfa95a':'#a2dc86');
+  R(c,12,42,122,60,'#f6ead4');R(c,10,38,126,6,'#b5523b');R(c,12,44,122,2,'#d9c9a8');
+  for(let k=0;k<6;k++)for(let r=0;r<2;r++){R(c,20+k*19,50+r*14,12,10,'#8fd3f4');R(c,20+k*19,50+r*14,12,2,'#c4ecfc');R(c,20+k*19,59+r*14,12,1,'#5aa7cc')}
+  R(c,62,78,22,24,'#7a4a2b');R(c,72,78,2,24,'#4a2b18');R(c,58,75,30,3,'#b5523b');
+  R(c,136,20,26,82,'#ecdcc0');R(c,134,15,30,6,'#b5523b');R(c,140,10,22,6,'#b5523b');
+  R(c,141,26,16,16,'#fff');R(c,142,27,14,14,'#fffbe8');R(c,148,29,2,6,INK);R(c,148,34,5,2,INK);
+  R(c,142,52,5,8,'#8fd3f4');R(c,152,52,5,8,'#8fd3f4');
+  R(c,0,102,W,38,GRD[s]);R(c,56,102,128,38,'#e8d8ba');R(c,56,102,128,2,'#d2c19f');
+  for(let i=0;i<8;i++)R(c,60+i*16,112+((i%2)*10),8,2,'#d8c7a4');
+  tree(c,206,s);
+  R(c,2,92,28,12,s===3?'#e8f0ff':s===2?'#d27a2e':'#3aa65a');R(c,6,88,18,6,s===3?'#e8f0ff':s===2?'#d27a2e':'#3aa65a');
+  // 看板（学年で変化）
+  const pc=['#ff8fb8','#5bb5ff','#3a4a9c','#ffd23f'][(o.y||1)-1];
+  R(c,36,92,2,12,'#7a4a2b');R(c,50,92,2,12,'#7a4a2b');R(c,30,78,28,16,INK);R(c,31,79,26,14,'#fff8e0');R(c,33,81,22,10,pc);R(c,35,83,12,2,'#fff');R(c,35,86,18,2,'rgba(255,255,255,.6)');
+  if(o.y===1&&o.m<=5){[['#ff5f7a',92],['#ffd23f',100],['#4aa3ff',108]].forEach(([col,x],i)=>{const yy=64+Math.round(Math.sin((f+i*6)/9)*2);R(c,x,yy,7,8,col);R(c,x+3,yy+8,1,16,'#fff8')})}
+  if(o.y===4&&o.m<=3){R(c,12,28,124,9,'#ff6fa5');for(let i=0;i<8;i++)R(c,18+i*15,31,4,3,'#fff')}
+  if(o.y===3&&o.m>=4){R(c,92,86,10,14,'#2b2f4a');R(c,94,86,6,3,'#fff')}
+  particles(c,s,f,o.m);
+  drawChar(c,120,126,o);
+}
+function floorLines(c,y,col){for(let i=0;i<5;i++)R(c,0,y+i*9,W,1,col)}
+function sClass(c,o){
+  const f=o.f;
+  R(c,0,0,W,H,'#efe3c8');R(c,0,98,W,42,'#c99a63');floorLines(c,104,'#b8854f');
+  R(c,34,10,172,56,'#6b4a2b');R(c,38,14,164,48,'#2f6b4f');
+  R(c,48,22,60,2,'#e8f5e9');R(c,48,30,92,2,'#e8f5e9');R(c,48,38,44,2,'#e8f5e9');R(c,150,24,34,22,'rgba(232,245,233,.25)');R(c,156,30,22,2,'#e8f5e9');
+  R(c,38,62,164,3,'#a9743e');R(c,100,60,8,2,'#fff');R(c,212,14,16,16,INK);R(c,214,16,12,12,'#fff');R(c,219,18,2,5,INK);R(c,219,22,4,2,INK);
+  const hc=['#3a2a2a','#7a4a2b','#e0b04a','#2e5fa8','#d94f8b','#555'];
+  for(let r=0;r<2;r++)for(let i=0;i<9;i++){
+    const x=10+i*26,y=70+r*10;if(r===1&&i>=3&&i<=5)continue;
+    const sl=(i+r)%4===1;
+    R(c,x,y+(sl?3:0),10,9,hc[(i*3+r)%6]);R(c,x+1,y+(sl?6:4),8,7,'#ffd9b5');R(c,x-1,y+14,12,8,['#6ed0ff','#ff9ec4','#9be37a','#ffd23f'][(i+r)%4]);
+    if(sl){const zz=(f>>3)%3;R(c,x+10,y-2-zz*2,3,1,'#fff');}
+    R(c,x-4,y+20-r*0,20,4,'#a9743e');
+  }
+  R(c,0,100,W,3,'#8c5a2f');
+  drawChar(c,120,128,o);
+  R(c,70,118,100,5,'#a9743e');R(c,70,123,100,17,'#8c5a2f');
+  R(c,100,112,40,6,'#fff');R(c,104,113,32,1,'#9db4d6');R(c,104,115,24,1,'#9db4d6');
+}
+function sRoom(c,o){
+  const f=o.f,night=o.night,kind=o.room||'desk';
+  R(c,0,0,W,H,night?'#2a2d5a':'#ffe0ec');R(c,0,100,W,40,night?'#5a3f34':'#d9a066');floorLines(c,106,night?'#4a3329':'#c08a52');
+  R(c,18,14,62,46,'#fff');R(c,22,18,54,38,night?'#0e1240':'#9fe0ff');R(c,48,18,2,38,'#fff');R(c,22,36,54,2,'#fff');
+  if(night){R(c,60,22,8,8,'#fff4a8');R(c,62,22,6,6,'#0e1240');R(c,63,23,5,5,'#fff4a8');for(let i=0;i<6;i++)if(((f>>2)+i)%5)R(c,26+i*8,24+(i*7)%24,1,1,'#fff')}
+  else{R(c,26,22,10,5,'#fff');R(c,30,20,10,4,'#fff')}
+  R(c,12,12,12,50,night?'#6a4a9c':'#ff9ec4');R(c,76,12,10,50,night?'#6a4a9c':'#ff9ec4');
+  R(c,170,16,30,38,'#fff');R(c,174,20,22,22,night?'#6a4a9c':'#ffd23f');R(c,178,26,14,10,'#ff6fa5');R(c,174,46,22,2,'#999');
+  R(c,164,78,76,24,'#7aa7ff');R(c,164,74,76,6,'#fff');R(c,170,70,22,8,'#fff6dc');R(c,196,76,44,10,'#ff9ec4');
+  if(kind==='phone'){
+    AL(c,.25);R(c,0,0,W,H,'#000');AL(c,1);
+    drawChar(c,110,124,o);
+    for(let i=0;i<4;i++){const t=(f*1.5+i*18)%70;AL(c,1-t/70);R(c,122+i*6,70-t,5,4,['#ff4d6d','#ffd23f','#4aa3ff','#3ddc97'][i]);R(c,123+i*6,69-t,2,1,'#fff');AL(c,1)}
+  }else{
+    drawChar(c,120,118,o);
+    R(c,56,104,128,6,'#b07a45');R(c,56,110,128,30,'#8c5a2f');R(c,60,114,28,20,'#7a4c26');
+    R(c,102,95,36,10,'#c9ced8');R(c,104,96,32,8,'#d9dde6');
+    const g=o.glyph||'#7fd0ff';AL(c,.9);R(c,116,98,8,4,g);AL(c,1);
+    AL(c,.16+((f>>2)&1)*.06);R(c,106,76,28,18,g);AL(c,1);
+    R(c,150,96,8,8,'#fff');R(c,151,97,6,4,'#8b5a2b');R(c,158,98,3,4,'#fff');
+    R(c,72,96,22,8,'#fff');R(c,74,94,18,3,'#ffd23f');R(c,76,98,14,1,'#c0504d');
+  }
+}
+function sBed(c,o){
+  const f=o.f;
+  R(c,0,0,W,H,'#222a5c');R(c,0,100,W,40,'#4a3329');floorLines(c,106,'#3a281f');
+  R(c,18,14,62,46,'#fff');R(c,22,18,54,38,'#0e1240');R(c,48,18,2,38,'#fff');R(c,22,36,54,2,'#fff');
+  R(c,60,22,8,8,'#fff4a8');R(c,63,22,5,6,'#0e1240');R(c,64,23,4,5,'#fff4a8');
+  for(let i=0;i<6;i++)if(((f>>2)+i)%5)R(c,26+i*8,24+(i*7)%24,1,1,'#fff');
+  R(c,12,12,12,50,'#6a4a9c');R(c,76,12,10,50,'#6a4a9c');
+  R(c,44,86,152,30,'#8e6bd8');R(c,44,80,8,36,'#6b4aa8');R(c,190,80,8,36,'#6b4aa8');R(c,52,76,138,16,'#fffaf0');
+  R(c,56,68,34,14,'#fff6dc');
+  // 寝顔
+  const sx=64,sy=60;R(c,sx,sy,18,14,'#ffd9b5');R(c,sx-1,sy-2,20,6,o.hair||HAIRS[0]);R(c,sx-1,sy,3,10,o.hair||HAIRS[0]);
+  R(c,sx+3,sy+7,4,1,INK);R(c,sx+11,sy+7,4,1,INK);R(c,sx+7,sy+10,3,1,'#c0504d');if(o.dark)R(c,sx+3,sy+9,4,1,'#8a63a8');
+  R(c,90,72,106,24,'#ff9ec4');for(let i=0;i<8;i++)R(c,96+i*12,72,5,24,'#ffc2da');R(c,90,72,106,3,'#ff7fb0');
+  const zz=(f>>3)%4;[[96,52,0],[108,42,1],[120,32,2]].forEach(([x,y,k])=>{if(zz>=k){for(let i=0;i<5;i++)R(c,x+i,y,1,1,'#fff');R(c,x+4,y+1,1,1,'#fff');R(c,x+3,y+2,1,1,'#fff');R(c,x+2,y+3,1,1,'#fff');R(c,x+1,y+4,1,1,'#fff');for(let i=0;i<5;i++)R(c,x+i,y+5,1,1,'#fff')}});
+}
+function sKonbini(c,o){
+  const f=o.f;
+  R(c,0,0,W,H,'#f4f7fb');R(c,0,0,W,12,'#2fb36b');R(c,0,12,W,4,'#fff');R(c,0,16,W,3,'#ff8a3d');
+  for(let i=0;i<4;i++){R(c,12+i*56,34,46,56,'#d8dde6');for(let r=0;r<4;r++){R(c,14+i*56,38+r*13,42,2,'#aab2c0');for(let k=0;k<7;k++){const h=hsh(i*40+r*9+k);R(c,15+i*56+k*6,38+r*13-5-Math.round(h*3),5,5+Math.round(h*3),['#ff6b6b','#ffd23f','#4aa3ff','#3ddc97','#ff9ec4'][(i+r+k)%5])}}}
+  R(c,0,98,W,42,'#cfd6e0');for(let i=0;i<10;i++)for(let r=0;r<2;r++)if((i+r)%2)R(c,i*24,98+r*14,24,14,'#c1c9d6');
+  R(c,18,88,20,10,'#fff');R(c,20,80,16,10,'#ff6b6b');R(c,200,80,16,22,'#4aa3ff');
+  // 並ぶお客さん
+  [[40,'#ffd23f'],[60,'#9be37a']].forEach(([x,col],i)=>{const b=Math.round(Math.sin((f+i*5)/5)*1);R(c,x,100+b,12,12,col);R(c,x+1,92+b,10,9,'#ffd9b5');R(c,x,90+b,12,4,'#555');if((f>>3)%2)R(c,x+14,86+b,3,6,'#e63946')});
+  drawChar(c,120,124,o);
+  R(c,66,110,108,5,'#a07a5a');R(c,66,115,108,25,'#7a5a3f');R(c,146,100,22,10,'#333');R(c,150,102,14,4,'#7fe0a0');R(c,96,106,14,4,'#ffd23f');
+}
+function sOffice(c,o){
+  const f=o.f;
+  R(c,0,0,W,H,'#e9f0fb');R(c,0,96,W,44,'#b9c4d6');
+  R(c,16,10,208,44,'#8fd3f4');for(let i=0;i<9;i++){const h=14+Math.round(hsh(i)*22);R(c,20+i*22,54-h,16,h,'#6aa7d8');for(let k=0;k<3;k++)R(c,23+i*22,56-h+k*6,3,2,'#c8ecff')}
+  R(c,14,8,212,3,'#fff');R(c,14,54,212,3,'#fff');R(c,118,8,3,48,'#fff');
+  for(let i=0;i<3;i++){const x=30+i*70;R(c,x,64,34,18,'#d9dfe9');R(c,x+8,56,18,12,INK);R(c,x+10,58,14,8,'#7fd0ff');R(c,x+12,82,10,10,'#8a8fa3')}
+  R(c,18,70,10,16,'#3aa65a');R(c,20,64,6,8,'#3aa65a');R(c,16,86,14,8,'#c0504d');
+  [[44,'#3a2a2a'],[184,'#7a4a2b']].forEach(([x,col],i)=>{R(c,x,50,12,10,'#ffd9b5');R(c,x,48,12,4,col);if(((f>>3)+i)%3===0){R(c,x+14,40,3,7,'#e63946');R(c,x+14,49,3,2,'#e63946')}});
+  drawChar(c,120,116,o);
+  R(c,70,104,100,5,'#d9dfe9');R(c,70,109,100,31,'#8a8fa3');R(c,102,95,36,10,'#c9ced8');R(c,104,96,32,8,'#e9edf3');AL(c,.9);R(c,116,98,8,4,'#8b5cf6');AL(c,1);
+}
+function sInterview(c,o){
+  const f=o.f;
+  R(c,0,0,W,H,'#ddd5c4');R(c,0,98,W,42,'#8a7a66');floorLines(c,106,'#7a6a56');
+  R(c,16,14,36,48,'#fff');R(c,20,18,28,40,'#9fe0ff');R(c,34,18,2,40,'#fff');R(c,188,14,36,48,'#fff');R(c,192,18,28,40,'#9fe0ff');R(c,206,18,2,40,'#fff');
+  R(c,104,16,32,20,'#fff');R(c,106,18,28,16,'#e8e2d4');R(c,110,22,20,2,'#999');R(c,110,27,14,2,'#999');
+  [[70,'#3a2a2a'],[120,'#555'],[170,'#7a4a2b']].forEach(([x,col],i)=>{const b=(f>>4)%2&&i===1?1:0;R(c,x-8,50-b,16,12,'#ffd9b5');R(c,x-9,46-b,18,6,col);R(c,x-5,54-b,3,3,INK);R(c,x+3,54-b,3,3,INK);R(c,x-3,59-b,6,1,'#a05050');R(c,x-12,62,24,22,'#2b2f4a');R(c,x-2,62,4,10,'#fff')});
+  R(c,50,80,140,6,'#6b4a2b');R(c,50,86,140,14,'#5a3d22');R(c,110,70,20,10,'#fff');R(c,112,72,16,2,'#c0c0c0');
+  drawChar(c,120,132,o);
+  R(c,88,98,64,3,'#b59b79');
+}
+function sCafe(c,o){
+  const f=o.f;
+  R(c,0,0,W,H,'#ffdcc0');R(c,0,98,W,42,'#c58f5c');floorLines(c,104,'#b07a48');
+  R(c,150,12,70,48,'#fff');R(c,154,16,62,40,'#bfe9ff');R(c,184,16,2,40,'#fff');R(c,18,12,16,10,'#ff9ec4');R(c,40,12,16,10,'#ffd23f');R(c,62,12,16,10,'#9be37a');
+  R(c,10,56,70,44,'#8a5a30');R(c,10,52,70,6,'#b07a45');R(c,20,38,18,14,'#c9ced8');R(c,24,40,10,6,'#e63946');R(c,50,44,10,8,'#fff');R(c,52,46,6,4,'#8b5a2b');
+  R(c,96,98,60,5,'#fff');R(c,122,103,8,26,'#b07a45');R(c,110,129,32,4,'#b07a45');R(c,104,92,10,6,'#fff');R(c,106,94,6,2,'#8b5a2b');R(c,138,92,10,6,'#fff');R(c,140,94,6,2,'#8b5a2b');
+  for(let i=0;i<3;i++){const t=(f*.8+i*20)%50;AL(c,1-t/50);R(c,116+i*4,80-t,4,3,'#ff6fa5');R(c,118+i*4,79-t,1,1,'#fff');AL(c,1)}
+  drawChar(c,94,116,o);
+  if(o.lover){drawChar(c,150,116,{hair:'#ff7ab6',expr:'blush',outfit:'casual',season:o.season,f:f+4,pose:'idle'})}
+  else{R(c,141,76,18,28,'#6a6a7a');R(c,143,70,14,12,'#6a6a7a');R(c,148,72,4,4,'#fff');R(c,149,76,2,3,'#fff')}
+}
+function sIzakaya(c,o){
+  const f=o.f;
+  R(c,0,0,W,H,'#4a2b1f');for(let i=0;i<12;i++)R(c,i*20,0,1,100,'#3a2015');R(c,0,98,W,42,'#6b3e22');floorLines(c,106,'#5a3219');
+  [30,100,170,215].forEach((x,i)=>{R(c,x,0,1,12,'#222');R(c,x-7,12,16,20,'#e63946');R(c,x-7,12,16,3,'#222');R(c,x-7,29,16,3,'#222');AL(c,.18+(((f>>3)+i)%2)*.05);R(c,x-18,10,38,34,'#ffcf40');AL(c,1);R(c,x-2,18,4,8,'#ffe9a8')});
+  R(c,60,48,120,14,'#222');R(c,64,50,112,10,'#fff6dc');for(let i=0;i<5;i++)R(c,72+i*20,52,12,6,'#c0504d');
+  R(c,0,96,W,7,'#a0693a');R(c,0,103,W,37,'#7a4a28');
+  [[20,'#ffcf40'],[70,'#ffcf40'],[160,'#ffcf40'],[212,'#ffcf40']].forEach(([x,col])=>{R(c,x,86,10,10,col);R(c,x,84,10,3,'#fff');R(c,x+10,88,3,5,col)});
+  drawChar(c,52,118,{hair:'#e0b04a',expr:'happy',outfit:'casual',season:o.season,f:f+3,pose:'mug',blush:true});
+  drawChar(c,188,118,{hair:'#2e5fa8',expr:'happy',outfit:'casual',season:o.season,f:f+9,pose:'mug',blush:true});
+  drawChar(c,120,120,o);
+  R(c,0,100,W,3,'#a0693a');
+}
+function sPlain(c,o){drawChar(c,120,126,o)}
+
+function fxLayer(c,o){
+  const f=o.f,fx=o.fx;if(!fx)return;
+  if(fx==='confetti'||fx==='gold'){for(let i=0;i<46;i++){const x=(i*53+f*(.4+(i%3)*.3))%W,y=(i*31+f*(1+i%4))%H;R(c,x,y,3,3,fx==='gold'?(i%2?'#ffd23f':'#fff3a0'):['#ff6fa5','#ffd23f','#4aa3ff','#3ddc97','#fff'][i%5])}}
+  if(fx==='rain'){AL(c,.6);for(let i=0;i<30;i++)R(c,(i*37+f*1.2)%W,(i*23+f*6)%H,1,5,'#5a8fd6');AL(c,1);AL(c,.25);R(c,0,0,W,H,'#223');AL(c,1)}
+  if(fx==='red'){AL(c,.3);R(c,0,0,W,H,'#e0203a');AL(c,1)}
+  if(fx==='spark'){for(let i=0;i<14;i++){const x=(i*71)%W,y=(i*37)%110;if(((f>>2)+i)%4<2){R(c,x,y,1,5,'#fff');R(c,x-2,y+2,5,1,'#fff')}}}
+}
+function renderScene(c,sp){
+  c.imageSmoothingEnabled=false;
+  const m=sp.m||4;sp.season=seasonOf(m);
+  switch(sp.scene){
+    case 'class':sClass(c,sp);break;
+    case 'room':sRoom(c,sp);break;
+    case 'bed':sBed(c,sp);break;
+    case 'konbini':sKonbini(c,sp);break;
+    case 'office':sOffice(c,sp);break;
+    case 'interview':sInterview(c,sp);break;
+    case 'cafe':sCafe(c,sp);break;
+    case 'izakaya':sIzakaya(c,sp);break;
+    default:sCampus(c,sp);
+  }
+  fxLayer(c,sp);
+  if(sp.limit){AL(c,.16+.07*Math.sin(sp.f/3));R(c,0,0,W,H,'#ff1f3d');AL(c,1);
+    AL(c,.5);R(c,0,0,W,2,'#ff1f3d');R(c,0,H-2,W,2,'#ff1f3d');R(c,0,0,2,H,'#ff1f3d');R(c,W-2,0,2,H,'#ff1f3d');AL(c,1)}
+}
+/* ---- アイコン(8x8) ---- */
+const ICONS={
+  heart:['.rr..rr.','rrrrrrrr','rwrrrrrr','rrrrrrrr','.rrrrrr.','..rrrr..','...rr...','........'],
+  mind:['..yyyy..','.yyyyyy.','yykyykyy','yyyyyyyy','ykyyyyky','yykkkkyy','.yyyyyy.','..yyyy..'],
+  coin:['..oooo..','.oyyyyo.','oyyooyyo','oyyoyyyo','oyyooyyo','oyyyyyyo','.oyyyyo.','..oooo..'],
+  book:['.bbbbbb.','bwwwwwwb','bwkkkkwb','bwwwwwwb','bwkkkkwb','bwwwwwwb','bbbbbbbb','........'],
+  case:['...nn...','..n..n..','nnnnnnnn','nnnyynnn','nnnnnnnn','nnnnnnnn','nnnnnnnn','........'],
+  love:['.pp..pp.','pppppppp','pwpppppp','pppppppp','.pppppp.','..pppp..','...pp...','........'],
+  moon:['..vvvv..','.vvv....','vvv.....','vvv.....','vvv.....','.vvv....','..vvvv..','........'],
+};
+const ICOCOL={r:'#ff4d5e',w:'#fff',y:'#ffd23f',k:'#2a2540',o:'#e69a1a',b:'#4aa3ff',n:'#9a6a3a',p:'#ff6fa5',v:'#8b5cf6'};
+function iconURL(name){
+  const cv=document.createElement('canvas');cv.width=8;cv.height=8;const c=cv.getContext('2d');
+  ICONS[name].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){c.fillStyle=ICOCOL[ch];c.fillRect(x,y,1,1)}}));
+  return cv.toDataURL();
+}
+/* ===== データ ===== */
+const cal=t=>({y:Math.floor(t/12)+1,m:((t+3)%12)+1});
+const isClassM=m=>[4,5,6,7,9,10,11,12,1].includes(m);
+const cls=S=>isClassM(S.m);
+const exam=S=>S.m===7||S.m===1;
+const did=(S,a)=>S.monthActs.includes(a);
+
+const DIFF={
+  easy:{name:'イージー',desc:'体力・メンタルの減りがゆるやか。所持金も多め。まずはここから。',loss:.75,credit:1.12,money:150000,bad:.8,limit:20,living:18000},
+  normal:{name:'ノーマル',desc:'ふつうの大学生活。ほどよくピンチ、ほどよく笑える。',loss:1,credit:1,money:80000,bad:1,limit:25,living:24000},
+  hard:{name:'限界',desc:'減りが激しく単位も取りにくい。トラブル多発。卒業できたら奇跡。',loss:1.15,credit:1,money:40000,bad:1.25,limit:30,living:28000},
+};
+
+const ACTIONS={
+  study:{name:'真面目に授業を受ける',tile:'授',col:'#4aa3ff',scene:'class',e:{hp:-5,mp:-3,att:18,slp:-.4},
+    ph:['最前列に座ってみた。先生と目が合って気まずい。','ノートを取ったつもりが、板書の絵を写していた。','3限の途中で意識が飛んだ。起きたら板書が全部消えていた。']},
+  report:{name:'レポートを書く',tile:'報',col:'#ff8a5b',scene:'desk',e:{hp:-7,mp:-4,rep:18,slp:-.8},
+    ph:['参考文献だけ異様に増えていく。','文字数は埋まった。内容は埋まっていない。','「はじめに」だけ3回書き直した。']},
+  baito:{name:'アルバイトをする',tile:'稼',col:'#37c26d',scene:'konbini',e:{hp:-11,mp:-4,money:40000,soc:-1,slp:-.6},
+    ph:['「いらっしゃいませ」を言いすぎて口が勝手に動く。','ワンオペ。トイレにすら行けない。','店長「ちょっとだけ残れる？」→ 3時間。']},
+  intern:{name:'長期インターンに参加する',tile:'実',col:'#8b5cf6',scene:'office',e:{hp:-10,mp:-6,money:22000,job:8,slp:-.5},
+    ph:['「ガクチカになるよ」と言われて資料を100枚作った。','Slackの「！」が心臓に悪い。','社員さんの「ざっくりでいいから」は、ざっくりじゃない。']},
+  job:{name:'就活をする',tile:'活',col:'#2d3a8c',scene:'interview',e:{hp:-8,mp:-8,money:-4000,job:9,slp:-.4},
+    ph:['「他に質問は？」に「特にありません」と答えてしまった。','スーツ姿の人が全員同じに見える。','「御社が第一志望です」を今日だけで4回言った。']},
+  date:{name:'恋人とデートする',tile:'愛',col:'#ff5fa2',scene:'cafe',e:{hp:-2,mp:12,money:-12000,soc:12,slp:-.3},
+    ph:['写真を撮りすぎてパフェが溶けた。','「どこ行く？」「どこでもいい」の無限ループ。','手をつないで歩く。財布は静かに泣いている。']},
+  drink:{name:'友達と飲みに行く',tile:'飲',col:'#f5a623',scene:'izakaya',e:{hp:-5,mp:10,money:-9000,soc:10,slp:-.8},
+    ph:['「1杯だけ」は大学生語で「始発まで」。','割り勘の計算担当だけが素面。','何を話したか覚えていないが、最高に楽しかった。']},
+  sleep:{name:'家でひたすら寝る',tile:'寝',col:'#6b7bd6',scene:'bed',e:{hp:22,mp:6,soc:-2,slp:2.2},
+    ph:['布団の中が一番生産性が高い。','気づいたら外が暗い。夕方と夜の区別がつかない。','人は寝ている間にしか成長できない。そう信じている。']},
+  sns:{name:'SNSを見ながら一日を溶かす',tile:'ス',col:'#ff4d6d',scene:'phone',e:{hp:-2,mp:5,money:-1000,slp:-.7},
+    ph:['気づいたら5時間経っていた。何も覚えていない。','知らない人の旅行動画を永遠に見ている。','「あと1本だけ」を38回言った。']},
+  ai:{name:'ChatGPTに助けを求める',tile:'AI',col:'#10a37f',scene:'desk',e:{hp:-4,mp:0,money:-3000,att:4,rep:16,slp:-.3},
+    ph:['「それっぽい文章」が秒で出てきて怖い。','「もっと大学生っぽく」と頼んだら、なぜか詩が出てきた。','AIは何も疑わず、あなたの宿題を受け取った。']},
+};
+const ACT_ORDER=['study','report','baito','intern','job','date','drink','sleep','sns','ai'];
+const WEIRD=[
+  {id:'w1',name:'電柱に話しかける',e:{mp:10,soc:-3},c:'電柱は黙って聞いてくれた。大学生より優しい。'},
+  {id:'w2',name:'謎に部屋の大掃除を始める',e:{mp:8,hp:-4,slp:-.5},c:'テスト前ほど掃除がはかどる現象。部屋だけはピカピカ。'},
+  {id:'w3',name:'コンビニのスイーツを全種類買う',e:{mp:14,hp:6,money:-6000},c:'レジの人が少し引いていた。財布も引いていた。'},
+  {id:'w4',name:'ひたすら窓の外を眺める',e:{mp:6,hp:6,slp:.5},c:'雲が動いている。自分は動いていない。'},
+  {id:'w5',name:'「大学 辞め方」で検索する',e:{mp:-6,att:-4},c:'検索結果の1位が「まず落ち着いて睡眠を」だった。正論。'},
+  {id:'w6',name:'深夜テンションで徹夜レポート',e:{rep:24,hp:-14,mp:-6,slp:-1.6},c:'書いた本人にも内容が理解できないが、字数だけは完璧。'},
+  {id:'w7',name:'公園のハトと友達になる',e:{mp:12,soc:3},c:'ハトの方が返信が早い。'},
+];
+const WARNINGS=[
+  'あなたの体力はスマホの充電より少ないです。',
+  '大学生活の難易度設定を間違えました。',
+  '教授はあなたの睡眠時間を考慮していません。',
+  'もはや何のために働いているのか分かりません。',
+  'その生活、持続可能ではありません。',
+  '目の下のクマが、もはや模様です。',
+  '「とりあえず寝る」という選択肢を思い出してください。',
+  '現在の状態：ギリギリで立っているだけの人。',
+];
+
+/* ===== ランダムイベント（60種以上） ===== */
+const EV=[
+{id:'oversleep',tag:'bad',title:'寝坊',when:cls,text:'1限なのに、起きたら11時だった。目覚ましは3個かけた。3個とも止めた記憶はない。',ch:[
+  {t:'ダッシュで大学へ向かう',e:{hp:-8,att:3,mp:-2},c:'着いたのは2限終了5分前。出席カードは締め切られていた。走った意味とは。'},
+  {t:'潔く二度寝する',e:{hp:8,att:-6,slp:1},c:'人は寝ている間だけは罪を犯さない。授業は犯した。'},
+  {t:'友達に「出席お願い」とLINE',r:[{p:.5,e:{att:-1,soc:-1},c:'「代返した」と既読がついた。持つべきものは友。'},{p:.5,e:{att:-8,soc:-3,mp:-4},c:'代返がバレた。友達の信頼ごと失った。'}]}]},
+{id:'attendance',tag:'bad',title:'出席確認',when:cls,text:'教授が、今日に限って出席を取った。',dyn:S=>did(S,'study')?{e:{att:6,mp:3},c:'ちゃんと来てた自分、偉い。今日だけは世界があなたの味方。'}:{e:{att:-8,mp:-3},c:'ここで来る？という日に限って来る。出席とはそういうもの。'}},
+{id:'deadline',tag:'bad',title:'提出期限',when:cls,text:'レポートの提出期限が、昨日だった。カレンダーには確かに「あした」と書いてある。いつの「あした」だ。',ch:[
+  {t:'土下座メールを送る',r:[{p:.55,e:{rep:-2,mp:-2},c:'「次回から気をつけなさい」と一行返信。人の情けが骨身に沁みる。'},{p:.45,e:{rep:-12,mp:-6},c:'「期限は期限です」。ごもっとも。'}]},
+  {t:'「提出したはず」と言い張る',r:[{p:.3,e:{rep:0,mp:-2},c:'システムの不具合ということになった。奇跡。'},{p:.7,e:{rep:-12,mp:-8},c:'提出履歴は嘘をつかない。'}]},
+  {t:'潔く諦める',e:{rep:-10,mp:-4},c:'諦めの早さだけは学年トップ。'},
+  {t:'研究室に突撃する',e:{hp:-4,rep:-4,mp:-2,soc:1},c:'顔を覚えられた。良くも悪くも。'}]},
+{id:'pastexam',tag:'bad',title:'過去問',when:exam,text:'友達から送られてきた過去問が、全く役に立たなかった。去年と先生が変わっていた。範囲も形式も別物だった。',e:{att:-6,mp:-5},c:'「過去問があれば余裕」は都市伝説だった。'},
+{id:'group',tag:'bad',title:'グループワーク',when:cls,text:'グループワークで、自分以外誰も仕事をしない。LINEグループの既読数だけが静かに増えていく。',ch:[
+  {t:'全部ひとりでやる',e:{rep:14,hp:-12,mp:-8,soc:-3},c:'完成度は高い。恨みも高い。'},
+  {t:'見捨てて自分の分だけやる',e:{rep:-3,soc:-2,mp:3},c:'グループの成績は「全員平等」。世知辛い。'},
+  {t:'全員にしつこく催促する',r:[{p:.5,e:{rep:8,mp:-3,soc:-1},c:'催促が効いた。ただし「怖い人」という称号がついた。'},{p:.5,e:{rep:-2,mp:-6},c:'既読スルーの数が増えただけだった。'}]},
+  {t:'ChatGPTに丸投げ',e:{rep:10,mp:2,ai:1},c:'AIは文句を言わずに働く。人間のメンバーより有能。'}]},
+{id:'cancel',tag:'bad',title:'休講',when:cls,text:'片道90分かけて大学に来たのに、休講だった。お知らせは2分前に出ていた。通知は切っていた。',e:{hp:-5,mp:-7,money:-600},c:'せめてもの抵抗として、学食でうどんを食べて帰った。'},
+{id:'baitocall',tag:'bad',title:'急な出勤要請',when:S=>S.cnt.baito>0,text:'バイト先から「ごめん、今日これない？」と急な出勤要請。店長のスタンプが妙に可愛いのが怖い。',ch:[
+  {t:'行く',e:{money:8000,hp:-10,mp:-3},c:'店長「助かる！」の一言で全て報われた気がした。気のせいだった。'},
+  {t:'断る',e:{mp:-5},c:'店長の「そっか…」が一日中頭から離れない。'},
+  {t:'仮病を使う',r:[{p:.6,e:{mp:-1},c:'お大事にと言われた。罪悪感だけは本物。'},{p:.4,e:{mp:-9,soc:-2},c:'同僚に見つかった。SNSに遊んでる写真を上げていた。'}]}]},
+{id:'creditcard',tag:'bad',title:'引き落とし',when:S=>S.t>=6,text:'給料日なのに、クレカの引き落としでお金が全部消えた。入金と同時に出金。通帳が「通過点」になっている。',e:{money:-18000,mp:-6},c:'お金は天下の回りもの。大抵、自分の手元は素通り。'},
+{id:'slack',tag:'bad',title:'通知地獄',when:S=>S.t>=12,text:'Slackの通知が止まらない。@channelが3回。全部、自分宛てではない。',e:{mp:-6,hp:-3,slp:-.5},c:'通知を切る勇気がない。切ると見逃すのが怖い。'},
+{id:'canva',tag:'bad',title:'Canvaが落ちた',when:S=>cls(S)||S.t>=24,text:'提出の10分前、Canvaが落ちた。保存したはずのデザインは、ない。',ch:[
+  {t:'復旧を祈る',r:[{p:.4,e:{mp:-2},c:'祈りが通じた。全部元通り。神様ありがとう。'},{p:.6,e:{rep:-8,mp:-8},c:'祈りは届かなかった。全部消えた。'}]},
+  {t:'一から作り直す',e:{hp:-8,mp:-4,slp:-1.2},c:'できあがりは前より良かった。睡眠時間は前より悪かった。'},
+  {t:'スクショを貼って提出',e:{rep:-3,mp:-1},c:'テキストが画像になった提出物。教授も何も言わなかった。成績は静かに下がった。'}]},
+{id:'internfix',tag:'bad',title:'修正依頼',when:S=>S.cnt.intern>0,text:'インターン先から修正依頼が大量に届いた。「ちょっとだけ」の文字が10回見える。',ch:[
+  {t:'徹夜で全部対応',e:{job:2,hp:-14,mp:-6,slp:-1.5},c:'翌朝「ありがとう！次これもお願い」。信頼と仕事が増えた。'},
+  {t:'優先度をつけて対応',e:{job:3,hp:-5,mp:-3},c:'社会人っぽい動き。自分が一番驚いている。'},
+  {t:'「確認します」で時間を稼ぐ',e:{job:-1,mp:-4},c:'「確認します」は魔法の言葉。使いすぎると呪文になる。'}]},
+{id:'lasttrain',tag:'bad',title:'終電逃した',when:S=>S.cnt.drink>0,text:'飲み会で終電を逃した。駅のシャッターが無慈悲に閉まっていく。',ch:[
+  {t:'タクシーで帰る',e:{money:-7000,hp:-2},c:'メーターが回るたび、寿命が縮んだ。'},
+  {t:'朝までカラオケ',e:{money:-3000,hp:-10,mp:4,soc:4,slp:-1.2},c:'4時に歌った『卒業』がやけに染みた。'},
+  {t:'友達の家に泊まる',e:{soc:3,hp:-3,slp:-.4},c:'友達の部屋のカップ麺が主食になった。'},
+  {t:'歩いて帰る',e:{hp:-14,mp:2,slp:-1},c:'謎の達成感。足は犠牲になった。'}]},
+{id:'prayers',tag:'bad',title:'お祈りメール',when:S=>S.t>=24&&S.job>=10&&!S.offer,text:'就活のお祈りメールが、3件連続で届いた。「ご活躍をお祈り申し上げます」を3回読んだ。',e:{job:-3,mp:-12},c:'お祈りされる側になって初めて、祈りの重さを知った。'},
+{id:'wifi',tag:'bad',title:'面接トラブル',when:S=>S.t>=24&&S.job>=15&&!S.offer,text:'オンライン面接の最中に、Wi-Fiが切れた。画面には「接続が不安定です」の文字。面接官の顔が固まっている。',ch:[
+  {t:'スマホのテザリングに切り替える',r:[{p:.7,e:{job:1,mp:-2},c:'機転が評価された。ピンチはチャンス。'},{p:.3,e:{job:-3,mp:-6},c:'テザリングも死んだ。電波の神は不在。'}]},
+  {t:'笑顔で固まり続ける',e:{job:-2,mp:-3},c:'「フリーズ」が一番自然なリアクションだった。'},
+  {t:'即座に電話をかける',e:{job:2,mp:-4},c:'電話の声が裏返った。誠意だけは伝わった。'}]},
+{id:'estypo',tag:'bad',title:'ES誤字',when:S=>S.t>=24&&S.job>=5,text:'ESを提出した直後、誤字を発見した。「御社」が「卸者」になっていた。',e:{job:-1,mp:-6},c:'送信ボタンは押した瞬間だけ神の目を与える。'},
+{id:'fight',tag:'bad',title:'恋人と喧嘩',when:S=>S.lover,text:'恋人と大喧嘩した。きっかけは「どこでもいい」という返答だった。',ch:[
+  {t:'全力で謝る',r:[{p:.75,e:{mp:-3,soc:2},c:'「分かればよろしい」。仲直りしてパフェを食べた。'},{p:.25,e:{mp:-10,soc:-6,love:false},c:'「そういう問題じゃないの」。別れた。'}]},
+  {t:'逆ギレする',r:[{p:.5,e:{mp:-4,soc:-3},c:'お互い黙り込んだ。冷戦突入。'},{p:.5,e:{mp:-12,soc:-8,love:false},c:'売り言葉に買い言葉。破局。'}]},
+  {t:'既読スルーする',r:[{p:.4,e:{mp:-3,soc:-2},c:'3日後、何事もなかったかのように連絡が来た。'},{p:.6,e:{mp:-10,soc:-7,love:false},c:'既読スルーは最大の宣戦布告。終了。'}]},
+  {t:'花束を買って行く',e:{money:-5000,mp:2,soc:3},c:'花束の威力はすごい。金額も。'}]},
+{id:'tiktok',tag:'bad',title:'沼',text:'気づいたらTikTokを5時間見ていた。スマホの画面には「今日も使いすぎです」の通知。',e:{mp:2,hp:-3,slp:-1.2,att:-3},c:'何を見たかは1本も思い出せない。時間だけが消えた。'},
+{id:'phone1',tag:'bad',title:'充電切れ',text:'朝起きたら、スマホの充電が1%だった。充電器はささっていた。ささっていなかった。',e:{att:-3,mp:-4},c:'電源が切れたスマホはただの板。そして自分もただの人。'},
+{id:'cafeteria',tag:'bad',title:'学食値上げ',text:'学食のワンコインが550円になっていた。ワンコインとは。',e:{money:-2000,mp:-2},c:'物価高は学食にも平等に訪れる。'},
+{id:'enroll',tag:'bad',title:'履修登録',when:S=>S.m===4||S.m===9,text:'履修登録に失敗した。抽選にハズれ、先着で負け、気づけばサーバーが落ちていた。',ch:[
+  {t:'次の抽選に賭ける',r:[{p:.5,e:{att:4,mp:2},c:'当選！人生の運をここで使った。'},{p:.5,e:{att:-6,mp:-3},c:'また落選。運は貯金できない。'}]},
+  {t:'空きコマに適当に履修',e:{att:-3,mp:-2},c:'興味ゼロの科目。成績もゼロに近づく。'},
+  {t:'先生に直談判',r:[{p:.4,e:{att:6,soc:1},c:'「特別だよ」の一言に涙した。'},{p:.6,e:{att:-4,mp:-4},c:'「システムのことは事務に」。たらい回し。'}]}]},
+{id:'bike',tag:'bad',title:'パンク',text:'自転車がパンクした。大学までは、まだ4キロ残っている。',e:{money:-3000,mp:-3,hp:-4},c:'自転車を押して歩くと、自分の人生を押している気分になる。'},
+{id:'loan',tag:'bad',title:'貸した1000円',text:'友達に貸した1000円が、返ってこない。もう半年。',e:{money:-1000,mp:-2,soc:-1},c:'1000円を請求する勇気が出ない自分が一番弱い。'},
+{id:'seminar',tag:'bad',title:'意識高い人',when:S=>S.t>=24&&S.t<=40,text:'就活セミナーで、意識の高い人に捕まった。「君、将来のビジョンは？」',e:{job:1,mp:-5,soc:-1},c:'「内定は取るもの」と言われた。取れてない。'},
+{id:'cold',tag:'bad',title:'風邪',when:S=>[11,12,1,2].includes(S.m),text:'風邪をひいた。喉が痛い。頭が痛い。それでも授業は進む。',ch:[
+  {t:'気合いで乗り切る',e:{hp:-12,mp:-3},c:'気合いでウイルスは死なない。人は死にかける。'},
+  {t:'病院に行く',e:{money:-3000,hp:-3,mp:1},c:'診察は5分、待ち時間は90分。'},
+  {t:'一日寝て治す',e:{hp:10,att:-3,slp:1.5},c:'寝れば治る。それが現代医学の結論。'}]},
+{id:'trainstop',tag:'bad',title:'人身事故',text:'電車が人身事故で止まった。駅は人、人、人。振替輸送の列が地平線まで続いている。',e:{mp:-5,hp:-4,slp:-.3},c:'遅延証明書という名の紙切れが唯一の味方。'},
+{id:'welcome',tag:'bad',title:'新歓',when:S=>S.m===4&&S.t<24,text:'新歓で先輩に飲まされた。「一気！一気！」のコールが耳に残っている。',e:{soc:6,hp:-8,money:-4000},c:'友達は増えた。記憶は減った。'},
+{id:'thesis',tag:'bad',title:'卒論の進捗',when:S=>S.y===4&&cls(S),text:'卒論の担当教官から「進捗どう？」と連絡が来た。進捗は「ある」と言えばある。「ない」と言えばない。',ch:[
+  {t:'徹夜で書く',e:{rep:16,hp:-14,mp:-6,slp:-1.6},c:'あとがきだけ異常に熱量が高い。'},
+  {t:'「順調です」と嘘をつく',r:[{p:.5,e:{mp:-3},c:'なぜか信じてもらえた。罪悪感が増えた。'},{p:.5,e:{rep:-8,mp:-8},c:'「じゃあ見せて」で終了。'}]},
+  {t:'逃げる',e:{mp:3,rep:-6},c:'逃げるは恥だが役に立たない。'}]},
+{id:'splitbill',tag:'bad',title:'割り勘',text:'飲み会の割り勘で、飲んでないのに多く払わされた。「ざっくり」の恐ろしさ。',e:{money:-4000,soc:2},c:'「ざっくり」は最も高い単位。'},
+{id:'present',tag:'bad',title:'発表で頭が真っ白',when:S=>S.y>=3&&cls(S),text:'ゼミ発表で頭が真っ白になった。用意した原稿が全部消えた。',e:{mp:-8,rep:-4},c:'沈黙の10秒が1時間に感じられた。'},
+{id:'utility',tag:'bad',title:'光熱費',text:'電気代の請求書を見て絶句した。エアコンの使用料が自分の食費を超えている。',e:{money:-5000,mp:-2},c:'冷房は命綱。財布は犠牲。'},
+{id:'wrongroom',tag:'bad',title:'教室間違い',when:cls,text:'2限の教室を間違えた。全く知らない授業を30分間熱心に聞いていた。',e:{att:-4,mp:-3},c:'意外と面白かった。単位にはならない。'},
+{id:'relatives',tag:'bad',title:'親戚の質問',when:S=>S.m===1||S.m===8,text:'親戚が「大学では何してるの？」と聞いてきた。その場にいた全員が一斉にこちらを見た。',e:{mp:-5},c:'「勉強です」と答えたが、全員が信じていなかった。'},
+{id:'heat',tag:'bad',title:'猛暑',when:S=>S.m===7||S.m===8,text:'エアコンの設定温度を巡る戦争が勃発した。ぬるい風だけが部屋を流れる。',e:{hp:-6,mp:-3},c:'暑さで頭が回らない。夏の単位は暑さに溶ける。'},
+{id:'aihall',tag:'bad',title:'AIの嘘',when:S=>S.cnt.ai>=2,text:'AIが書いた参考文献を調べたら、存在しない論文だった。教授が「この文献、実在しますか？」と静かに聞いてくる。',e:{rep:-8,mp:-6},c:'AIは自信満々に嘘をつく。友達より達者。'},
+{id:'aicaught',tag:'bad',title:'AI使用疑惑',when:S=>S.cnt.ai>=6,text:'教授に「このレポート、AIで書きましたか？」と聞かれた。目が笑っていない。',ch:[
+  {t:'正直に謝る',e:{rep:-6,mp:-6},c:'素直さは評価された（気がする）。'},
+  {t:'「自分の言葉です」と言い張る',r:[{p:.35,e:{mp:-3},c:'疑いは晴れた。心拍数は晴れなかった。'},{p:.65,e:{rep:-14,mp:-10},c:'「『〜と言えるでしょう』が7回出てきます」。完敗。'}]},
+  {t:'「勉強のために参考にした」と説明',r:[{p:.5,e:{rep:-4,mp:-4},c:'一応納得はしてもらえた。要反省。'},{p:.5,e:{rep:-9,mp:-6},c:'「参考にしすぎです」。ごもっとも。'}]}]},
+{id:'recruitfear',tag:'bad',title:'リクルートスーツの群れ',when:S=>S.t>=12&&S.t<24&&S.job===0,text:'駅のホームでリクルートスーツの集団を見かけた。急に不安になった。自分は何も始めていない。',e:{job:2,mp:-3},c:'意識が1ミリだけ上がった。'},
+{id:'dayoff',tag:'good',title:'延長',when:cls,text:'教授が、レポートの提出期限を延長してくれた。「みなさん大変そうなので」の一言で、教室が拍手に包まれた。',e:{rep:4,mp:8,hp:2},c:'神は存在した。しかも白衣を着ている。'},
+{id:'fullcredit',tag:'lucky',title:'フル単',when:exam,w:.5,text:'成績発表。見間違いかと思って3回リロードしたが、全部「優」だった。奇跡的にフル単を達成した。',e:{cr:3,mp:12},c:'今日の運はここで使い切った。'},
+{id:'allowance',tag:'good',title:'仕送り',w:.6,text:'親から突然、仕送りが届いた。「ちゃんと食べてる？」のメッセージ付き。',e:{money:30000,mp:5,parent:1},c:'野菜は食べていない。でも「食べてる」と返信した。'},
+{id:'wageup',tag:'good',title:'時給アップ',when:S=>S.cnt.baito>=4&&S.wage<1.3,text:'バイト先の時給が上がった。「頑張ってるからね」と店長がニヤリ。',e:{mp:8,wage:.15},c:'+50円。されど+50円。1日で食費が1食分浮く。'},
+{id:'offer1',tag:'lucky',title:'内定',when:S=>S.t>=30&&S.job>=45&&!S.offer,w:S=>S.job>=75?4:S.job>=60?2:.8,text:'第一志望の企業から、内定の連絡が来た。「内定」の二文字を、10回読み返した。',e:{mp:20,soc:3,offer:true},c:'受話器を持つ手が震えた。就活の神様、ありがとう。'},
+{id:'notefriend',tag:'good',title:'ノート',when:cls,text:'友達が、授業のノートを送ってくれた。丁寧な字、カラフルな付箋、要点がまとまっている。',e:{att:8,soc:2,mp:3},c:'ノートは人柄を映す鏡。この友達は大事にしよう。'},
+{id:'treat',tag:'good',title:'奢り',when:S=>S.soc>=15,text:'先輩が飲み会で奢ってくれた。「次はお前が後輩に奢れよ」と言われた。',e:{mp:6,soc:3},c:'この恩は、いつか後輩に送る。多分。'},
+{id:'lottery',tag:'good',title:'学食ガチャ',text:'学食のスタンプカードが貯まって唐揚げ増量。ご飯が山盛りになった。',e:{hp:10,mp:5},c:'唐揚げの輝きは、単位の輝きに勝る。'},
+{id:'allpresent',tag:'good',title:'全員出席扱い',when:cls,text:'面倒くさがりの教授が、出席票をまとめて「全員出席」にした。「今日は寒いのでね」',e:{att:10},c:'授業のたびに「今日こそ」と願っていたが、まさかのタイミング。'},
+{id:'examhit',tag:'good',title:'ヤマ当たる',when:exam,text:'試験のヤマが、全部当たった。過去問と全く同じ問題が出た。',e:{att:12,mp:6},c:'「去年の自分、ありがとう」。いや、去年の友達ありがとう。'},
+{id:'makanai',tag:'good',title:'まかない',when:S=>S.cnt.baito>=2,text:'バイト先のまかないが豪華だった。賞味期限ギリギリの高級食材が並ぶ。',e:{hp:8,mp:4},c:'労働の対価は時給だけじゃない。揚げ物でもある。'},
+{id:'live',tag:'good',title:'推しライブ',text:'推しのライブに当選した。チケット代は痛いが、行く以外の選択肢はない。',e:{mp:15,money:-8000,hp:3},c:'今月の食費は消滅した。心は満腹。'},
+{id:'internpraise',tag:'good',title:'褒められた',when:S=>S.cnt.intern>=2,text:'インターン先の社員さんに「君、伸びるよ」と言われた。',e:{job:6,mp:8,money:3000},c:'お世辞でもいい。今日はこれで生きていける。'},
+{id:'othercollege',tag:'good',title:'他大の友達',text:'他大の友達ができた。サークルの合同企画で意気投合。',e:{soc:8,mp:4},c:'世界は広い。ただし交通費も増える。'},
+{id:'surprise',tag:'good',title:'サプライズ',when:S=>S.lover,text:'恋人がサプライズでお祝いしてくれた。何の日か思い出せないが、嬉しい。',e:{soc:8,mp:12},c:'記念日は覚えておこう。次こそ。'},
+{id:'scholar',tag:'good',title:'給付',w:.5,text:'大学の給付金に当選した。返済不要。募集要項を何度も読み返した。',e:{money:15000,mp:5},c:'「返さなくていいお金」という言葉の破壊力。'},
+{id:'aigod',tag:'good',title:'AIが神',when:S=>S.cnt.ai>=1&&cls(S),text:'AIの回答が、神だった。構成も論理も申し分ない。',e:{rep:10,mp:4},c:'……が、なぜか自分では何も説明できない。'},
+{id:'sakura',tag:'good',title:'お花見',when:S=>S.m===3||S.m===4,text:'サークルでお花見。桜の下でお団子を食べ、静かに時間が流れた。',e:{soc:4,mp:8,money:-1500},c:'桜は毎年咲く。単位は毎年咲かない。'},
+{id:'fireworks',tag:'good',title:'花火大会',when:S=>S.m===8,text:'夏の花火大会に行った。ドーン、パチパチ。人混みと浴衣と屋台の匂い。',e:{soc:5,mp:8,money:-3000},c:'夏の思い出は1枚の写真と1万円で買える。'},
+{id:'xmas',tag:'good',title:'クリスマス',when:S=>S.m===12,dyn:S=>S.lover?{e:{mp:10,money:-8000,soc:6},c:'イルミネーションがきれい。財布は暗い。'}:{e:{mp:-6,soc:1},c:'イルミネーションがやけにまぶしい。コンビニのケーキがやけに美味しい。'},text:'クリスマスがやってきた。街は光と愛で溢れている。'},
+{id:'newyear',tag:'good',title:'お年玉',when:S=>S.m===1,text:'お正月。親戚からお年玉をもらった。大学生なのに、もらえた。',e:{money:20000,mp:5},c:'「大学生まで」の暗黙ルールに感謝。'},
+{id:'scratch',tag:'lucky',title:'スクラッチ',w:.4,text:'コンビニでスクラッチを買ったら、5万円が当たった。「1等」の文字が光って見える。',e:{money:50000,mp:10},c:'宝くじ売り場に向かって一礼した。'},
+{id:'profpraise',tag:'lucky',title:'教授の評価',when:cls,w:.4,text:'教授に「君、見込みあるね」と言われた。ゼミに誘われた。耳を疑った。',e:{att:12,rep:12,mp:10},c:'人生で一番、勉強しててよかったと思った日。'},
+{id:'reunion',tag:'lucky',title:'再会',w:.5,text:'高校の同級生と偶然再会した。思い出話に花が咲き、時間を忘れた。',e:{soc:10,mp:6},c:'こういう日の飯が一番うまい。'},
+{id:'train',tag:'lucky',title:'偶然',when:S=>S.t>=24&&S.job>=20,w:.4,text:'電車で、第一志望の企業の社員さんと偶然隣になった。思い切って話しかけたら、親身に話してくれた。',e:{job:8,mp:6},c:'「ご縁」という言葉の意味を知った。'},
+{id:'cat',tag:'secret',title:'野良猫',text:'構内の中庭で、野良猫が膝の上に乗ってきた。一歩も動けない。',e:{mp:25,hp:5},c:'猫は何も言わない。ただ、そこにいる。それだけで救われた。'},
+{id:'obachan',tag:'secret',title:'おばちゃん',text:'学食のおばちゃんが、全部盛りにしてくれた。「若いんだから食べなさい」',e:{hp:20,mp:10},c:'この愛、親より重い。ご飯も重い。'},
+{id:'society',tag:'secret',title:'謎のサークル',when:cls,text:'見知らぬ先輩に「単位を守る会」へ勧誘された。活動内容は聞いても教えてくれない。',ch:[
+  {t:'入会する',r:[{p:.55,e:{cr:2,mp:8,soc:4},c:'会員は全員フル単。理由は聞いてはいけない。'},{p:.45,e:{money:-10000,mp:-4},c:'入会金が高い会だった。会は今も存続している。'}]},
+  {t:'丁重に断る',e:{mp:2},c:'先輩は寂しそうに去っていった。'}]},
+{id:'buzz',tag:'secret',title:'バズ',text:'何気なく投稿したポストが、万バズした。通知が止まらない。',e:{money:10000,soc:10,mp:4,hp:-3},c:'3日後、誰も覚えていない。バズは泡沫。'},
+{id:'president',tag:'secret',title:'学長',text:'エレベーターで学長と二人きりになった。沈黙。階数ランプだけが動いている。',ch:[
+  {t:'元気に挨拶する',e:{mp:6,soc:2},c:'学長「君は元気だね」。それだけ。それだけで一日が輝いた。'},
+  {t:'就活ネタを話す',e:{job:3,mp:-2},c:'「頑張りなさい」と言われた。学長も頑張りなさいと言っている。'},
+  {t:'緊張して黙る',e:{mp:-3},c:'7階までの20秒間が一生に感じた。'}]},
+];
+
+/* ===== エンディング ===== */
+const END={
+  legend:{n:'伝説の大学生END',hid:true,col:'#ffd23f',desc:'学業・就活・お金・友情・健康のすべてを手にした者だけが辿り着く、隠しエンディング。',hint:'すべてを完璧にこなした者のみ',comment:'学業・就活・お金・友情・健康、すべてを手にしてしまいました。後輩たちは、あなたの話を「都市伝説」だと思っています。'},
+  winner:{n:'勝ち組大学生END',col:'#3ddc97',desc:'学業・就活・お金・交友関係がすべて充実した、まぶしい大学生活。',hint:'学業も就活も、お金も友達も大事に',comment:'学業も就活もお金も友達も、ちゃんと手に入れました。こういう人が「大学生活、普通に楽しかったよ」と言うのです。腹立たしいほど優秀です。'},
+  miracle:{n:'奇跡の卒業END',col:'#4aa3ff',desc:'ギリギリ、または気づいたら卒業していた。それが奇跡。',hint:'とにかく卒業を目指そう',comment:'卒業証書は、運命と徹夜と「なんとかなるでしょ」の産物でした。成績表を見た母は、黙ってお赤飯を炊きました。'},
+  forever:{n:'永遠の大学生END',col:'#9aa3b5',desc:'単位が足りずに留年。来年も、あなたは学食のヌシ。',hint:'単位を落としすぎると…？',comment:'卒業式の日、あなたは一人だけ学食でうどんを食べていました。来年のあなたは、後輩から「先輩」ではなく「ヌシ」と呼ばれます。'},
+  shachiku:{n:'社畜予備軍END',col:'#7a6bd6',desc:'バイトとインターンに全力を注いだ4年間。労働は、人生。',hint:'働いて働いて働きまくる',comment:'あなたの4年間は、シフト表とSlackの通知で埋まっていました。就職後の予行演習としては満点です。'},
+  paripi:{n:'金欠パリピEND',col:'#ff9f43',desc:'思い出は大量。貯金はほぼゼロ。',hint:'遊びに遊んで、財布は空っぽ',comment:'思い出は無限大、預金残高はほぼゼロ。アルバムは最高で、通帳は伝説です。'},
+  ishiki:{n:'意識高い系END',col:'#2d3a8c',desc:'就活は完璧。ただし、交友関係はやや少なめ。',hint:'就活に全振りして、人付き合いは…',comment:'就活は完璧。ただし、お祝いのLINEをしてくれる友達は少なめでした。ビジネスSNSの「つながり」だけは多いです。'},
+  love:{n:'恋愛全振りEND',col:'#ff5fa2',desc:'恋愛を優先しすぎた結果、愛だけは満たされた。',hint:'恋に生きる大学生',comment:'あなたは大学で、恋愛を卒業研究していました。論文は提出されていませんが、実績は十分です。'},
+  parent:{n:'実家最強END',col:'#e8a76a',desc:'親からの仕送りに頼り続けた4年間。実家は偉大。',hint:'困ったときの実家頼み',comment:'4年間、あなたを支えたのは実力ではなく、毎月の「ちゃんと食べてる？」でした。実家の安心感は、どんな保険より強いです。'},
+  ai:{n:'AI依存大学生END',col:'#10a37f',desc:'AIに頼りすぎた大学生活。頭の中身はクラウド。',hint:'困ったらAIに聞く',comment:'あなたの頭脳は、ほぼクラウドにありました。ネットが切れた瞬間、あなたは自己紹介すらできなくなります。'},
+  limitbreak:{n:'限界突破END',col:'#ff4d5e',desc:'体力とメンタルの管理に失敗した、限界の果て。',hint:'無理をしすぎると…？',comment:'あなたの体力とメンタルは、4年間で何度も限界を突破しました。もう「限界」は通過点です。まずは、休みましょう。'},
+  neru:{n:'寝る子は育つEND',col:'#6b7bd6',desc:'睡眠ばかり優先した大学生活。人生で最も安眠した4年間。',hint:'とにかく寝る。寝まくる。',comment:'睡眠だけは学内ナンバーワン。起きている時間より寝ている時間の方が長かった説があります。寝る子は育ちました。主に夢の中で。'},
+};
+const END_ORDER=['legend','winner','miracle','forever','shachiku','paripi','ishiki','love','parent','ai','limitbreak','neru'];
+/* ===== ユーティリティ ===== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)];
+const yen=n=>(n<0?'-':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const mem={};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},set(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const FAST=()=>window.__fast;
+const W8=ms=>FAST()?Promise.resolve():wait(ms);
+
+/* ===== サウンド ===== */
+let AC=null,SOUND=store.get('gdk_snd',true);
+function beep(fr,du,ty='square',vol=.05,dl=0){
+  if(!SOUND)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    const t=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(fr,t);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+du);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+du+.03)}catch(e){}
+}
+const seq=(arr,ty='square',vol=.05,gap=.09,du=.12)=>arr.forEach((f,i)=>beep(f,du,ty,vol,i*gap));
+const SFX={
+  click:()=>beep(660,.05),
+  pick:()=>beep(880,.06,'square',.04),
+  good:()=>seq([523,659,784,1047]),
+  bad:()=>seq([320,250,190],'sawtooth',.05,.1,.16),
+  event:()=>seq([880,1175],'square',.05,.09,.1),
+  alarm:()=>seq([880,660,880,660],'sawtooth',.04,.12,.1),
+  coin:()=>seq([988,1319],'square',.04,.07,.09),
+  fan:()=>seq([523,523,523,659,784,659,784,1047],'square',.05,.12,.18),
+  sad:()=>seq([392,349,330,262],'triangle',.06,.2,.3),
+  act:()=>beep(440,.07,'square',.04),
+};
+function syncSnd(){const b=$('#snd');b.textContent=SOUND?'SE ON':'SE OFF';b.setAttribute('aria-pressed',SOUND)}
+
+/* ===== ゲーム状態 ===== */
+let S=null;
+function sync(){const c=cal(S.t);S.y=c.y;S.m=c.m}
+const isLimit=S=>S.hp<=S.D.limit||S.mp<=S.D.limit;
+function mkState(name,diff,hairIdx){
+  const D=DIFF[diff];
+  const s={name:name||'あなた',diff,D,hairIdx,hair:HAIRS[hairIdx],t:0,hp:85,mp:85,money:D.money,credits:0,job:0,soc:30,slpNow:7,att:0,rep:0,
+    cnt:{study:0,report:0,baito:0,intern:0,job:0,date:0,drink:0,sleep:0,sns:0,ai:0,weird:0},
+    parent:0,wage:1,offer:false,lover:false,collapses:0,limitMonths:0,totalSleep:0,slpSamples:[],mSlp:0,recent:{},aiSem:0,
+    evLog:[],seen:[],lastEv:[],semHist:[],monthActs:[],dropout:false,circle:'',secrets:0,wasLimit:false,limitFailCnt:0};
+  return s;
+}
+const KEYS=['hp','mp','money','att','rep','cr','job','soc','slp'];
+function applyEff(S,e){
+  const d={};const D=S.D;
+  const before={hp:S.hp,mp:S.mp,job:S.job,soc:S.soc,money:S.money};
+  for(const k of KEYS){
+    let v=e[k];if(!v)continue;
+    if((k==='hp'||k==='mp')&&v<0)v*=D.loss;
+    if(k==='slp'){S.mSlp+=v;d.slp=Math.round(v*10)/10;continue}
+    v=Math.round(v);if(!v)continue;
+    if(k==='hp')S.hp=clamp(S.hp+v,0,100);
+    else if(k==='mp')S.mp=clamp(S.mp+v,0,100);
+    else if(k==='job')S.job=clamp(S.job+v,0,100);
+    else if(k==='soc')S.soc=clamp(S.soc+v,0,100);
+    else if(k==='money')S.money=Math.max(-300000,S.money+v);
+    else if(k==='att')S.att=clamp(S.att+v,0,140);
+    else if(k==='rep')S.rep=clamp(S.rep+v,0,140);
+    else if(k==='cr'){S.credits+=v}
+    d[k]=v;
+  }
+  for(const k of ['hp','mp','job','soc','money']){if(k in d&&k!=='money'){const a=S[k]-before[k];if(a)d[k]=a;else delete d[k]}}
+  if('love' in e){S.lover=!!e.love;if(e.love===false)d.love='別れた';if(e.love===true)d.love='恋人ができた'}
+  if(e.parent)S.parent+=e.parent;
+  if(e.wage)S.wage+=e.wage;
+  if(e.offer){S.offer=true;S.job=100;d.job=(d.job||0)}
+  if(e.ai){S.cnt.ai+=e.ai;S.aiSem+=e.ai}
+  return d;
+}
+const LABEL={hp:'体力',mp:'メンタル',money:'所持金',att:'出席点',rep:'レポ点',cr:'単位',job:'就活',soc:'交友',slp:'睡眠'};
+function chipsHTML(d){
+  const out=[];
+  for(const k of ['hp','mp','money','cr','att','rep','job','soc','slp']){
+    const v=d[k];if(!v)continue;
+    const up=v>0;
+    let txt=k==='money'?(up?'+':'')+yen(v):k==='slp'?(up?'+':'')+v+'h':(up?'+':'')+v;
+    out.push(`<span class="chip ${up?'up':'dn'}">${LABEL[k]} ${txt}</span>`);
+  }
+  if(d.love)out.push(`<span class="chip ${d.love==='別れた'?'dn':'up'}">${d.love}</span>`);
+  return out.join('');
+}
+
+/* ===== 行動 ===== */
+function actionDef(S,id){
+  const A=ACTIONS[id];let e={...A.e},name=A.name,ph=A.ph;
+  if(id==='date'&&!S.lover){name='出会いを探す（アプリ・合コン）';e={hp:-3,mp:3,money:-5000,soc:6,slp:-.4};ph=['マッチングアプリの「いいね」が全員サクラに見える。','合コンに行ったら、全員が友達の友達の友達だった。','盛り上がった。が、連絡先は交換しなかった。']}
+  if(id==='report'&&S.y===4&&cls(S))name='レポート・卒論を書く';
+  if(id==='job'&&S.offer){name='内定者懇親会に出る';e={hp:-3,mp:3,money:-3000,soc:6,slp:-.3};ph=['内定者同士のLINEグループ、通知が止まらない。','「同期」という響きにまだ慣れない。','人事の人が優しすぎて逆に怖い。']}
+  if(id==='baito')e.money=Math.round(e.money*S.wage);
+  return {id,name,e,scene:A.scene,tile:A.tile,col:A.col,ph};
+}
+function availability(S,id){
+  if((id==='study'||id==='report')&&!cls(S))return '休み期間（授業なし）';
+  if(id==='intern'&&S.t<12)return '2年生の4月から募集開始';
+  if(id==='job'&&S.t<24)return '3年生の春から解禁';
+  return null;
+}
+function weirdPicks(){const a=[...WEIRD];const r=[];for(let i=0;i<2;i++){r.push(a.splice(Math.floor(rnd()*a.length),1)[0])}return r}
+function hintChips(e){
+  const names={hp:'体力',mp:'メンタル',money:'お金',att:'出席',rep:'レポ',job:'就活',soc:'交友',slp:'睡眠'};
+  return ['hp','mp','money','att','rep','job','soc','slp'].filter(k=>e[k]).map(k=>`<span class="chip ${e[k]>0?'up':'dn'}">${names[k]}${e[k]>0?'▲':'▼'}</span>`).join('');
+}
+function doAction(S,id,weird){
+  let def,e,msg,fail=false,note='';
+  if(weird){def={id:weird.id,name:weird.name,scene:weird.scene||'campus'};e={...weird.e};msg=weird.c}
+  else{
+    def=actionDef(S,id);e={...def.e};msg=pick(def.ph);
+    const r=S.recent[id]||0,fm=Math.max(.55,1-.08*Math.max(0,r-1));
+    if(isLimit(S)&&rnd()<.35){fail=true;S.limitFailCnt++}
+    for(const k of ['hp','mp','att','rep','job','soc'])if(e[k]>0)e[k]=e[k]*fm*(fail?.3:1);
+    if(fail){e.mp=(e.mp||0)-3;msg=pick(['限界で全然集中できなかった…','ボーッとして何も頭に入らなかった。','気合いは空回り。体だけが動いている。'])}
+    S.recent[id]=r+1;
+    if(id==='ai'){S.cnt.ai++;S.aiSem++;if(!fail&&rnd()<.3){e.rep-=12;e.mp-=5;msg='AIが存在しない出典を堂々と引用していた…。'}}
+    if(id==='sns'&&rnd()<.25){e.mp-=4;e.att=(e.att||0)-2;msg='気づいたら朝だった。何も得ていない。'}
+    if(id==='date'&&!S.lover&&!fail){if(rnd()<.38+S.soc/280){e.love=true;msg='いい感じの人と出会って、連絡先を交換した。恋人ができた！'}}
+    if(S.cnt[id]!==undefined)S.cnt[id]++;
+  }
+  if(weird)S.cnt.weird++;
+  S.monthActs.push(weird?'weird':id);
+  const d=applyEff(S,e);
+  return {d,msg,fail,def};
+}
+function checkCollapse(S){
+  if(S.hp<=0){
+    S.collapses++;S.hp=45;S.mp=Math.max(12,S.mp-8);
+    const d=applyEff(S,{money:-30000,att:-6});
+    return {kind:'hp',d,title:'救急搬送',text:'体力が尽きて、ぶっ倒れた。気づいたら病院の天井を見ていた。点滴の音だけが聞こえる。今月の残りの予定は、すべてキャンセル。',c:'医者「睡眠は大事ですよ」。それが分かったら苦労しない。'};
+  }
+  if(S.mp<=0){
+    S.collapses++;S.mp=35;
+    const d=applyEff(S,{soc:-5});
+    return {kind:'mp',d,title:'心が折れた',text:'何もかもが嫌になり、布団から出られなくなった。スマホの画面だけが光っている。今月の残りの予定は、すべてキャンセル。',c:'「頑張る」の電池が切れた。まずは充電しよう。'};
+  }
+  return null;
+}
+function monthEnd(S){
+  const D=S.D;
+  const slp=clamp(7+S.mSlp,2,11);
+  S.slpNow=Math.round(slp*10)/10;S.totalSleep+=slp*30;S.slpSamples.push(slp);
+  let dh=9,dm=-1;const notes=[];
+  if(slp>=6.5){dh+=4;dm+=2;notes.push('睡眠は十分。ちょっと回復')}
+  else if(slp<5){const k=5-slp;dh-=k*5;dm-=k*3;notes.push(`睡眠不足（${slp.toFixed(1)}時間/日）で体力・メンタルが削られた`)}
+  if(slp>9.5){dm-=3;notes.push('寝すぎて自己嫌悪')}
+  const d=applyEff(S,{hp:dh,mp:dm,money:-D.living,soc:S.soc>12?-2:0});
+  if(isLimit(S))S.limitMonths++;
+  for(const k in S.recent)S.recent[k]*=.5;
+  S.mSlp=0;S.monthActs=[];
+  return {slp,notes,d};
+}
+const CAPS=[21,21,19,17];
+function semesterEnd(S){
+  const cap=CAPS[S.y-1];
+  const a=Math.min(S.att,70)/70,r=Math.min(S.rep,70)/70;
+  let base=cap*Math.pow(.55*a+.45*r,1.1)*S.D.credit;
+  let pen=0;if(S.aiSem>3)pen=Math.min(8,(S.aiSem-3)*2);
+  const cr=Math.max(0,Math.round(base-pen));
+  S.credits+=cr;
+  const rec={t:S.t,cr,att:S.att,rep:S.rep,pen:Math.round(pen),y:S.y,m:S.m};
+  S.semHist.push(rec);S.att=0;S.rep=0;S.aiSem=0;
+  return rec;
+}
+
+/* ===== イベント ===== */
+function eligible(S,ev){
+  if(S.lastEv.includes(ev.id))return false;
+  if(ev.tag==='secret'&&S.seen.includes(ev.id))return false;
+  if(ev.id==='offer1'&&S.offer)return false;
+  try{return !ev.when||ev.when(S)}catch(e){return false}
+}
+function pickEvent(S,pool){
+  const list=pool.filter(e=>eligible(S,e));if(!list.length)return null;
+  let tot=0;const ws=list.map(e=>{let w=typeof e.w==='function'?e.w(S):(e.w!==undefined?e.w:1);if(e.tag==='bad')w*=S.D.bad;tot+=w;return w});
+  let x=rnd()*tot;for(let i=0;i<list.length;i++){x-=ws[i];if(x<=0)return list[i]}return list[list.length-1];
+}
+const NORMAL_EV=EV.filter(e=>e.tag!=='secret'),SECRET_EV=EV.filter(e=>e.tag==='secret');
+function rollEvents(S){
+  const out=[];
+  if(rnd()<.034){const s=pickEvent(S,SECRET_EV);if(s){out.push(s);return out}}
+  if(rnd()<.72){const e=pickEvent(S,NORMAL_EV);if(e){out.push(e);S.lastEv.push(e.id)}}
+  if(out.length&&rnd()<.16){const e=pickEvent(S,NORMAL_EV);if(e){out.push(e);S.lastEv.push(e.id)}}
+  else if(!out.length&&rnd()<.1){const e=pickEvent(S,NORMAL_EV);if(e){out.push(e);S.lastEv.push(e.id)}}
+  while(S.lastEv.length>16)S.lastEv.shift();
+  return out;
+}
+function evData(S,ev){if(ev.dyn){const d=ev.dyn(S);return{text:ev.text,e:d.e,c:d.c}}return{text:ev.text,e:ev.e,c:ev.c}}
+function pickOutcome(ch){if(ch.r){let x=rnd(),acc=0;for(const o of ch.r){acc+=o.p;if(x<=acc)return o}return ch.r[ch.r.length-1]}return ch}
+const LIMIT_CHOICE={t:'考えるのをやめる（限界）',e:{mp:3,hp:3,att:-3},c:'思考停止は一番楽で、一番高くつく。',weird:true};
+function evChoices(S,ev){const a=[...ev.ch];if(isLimit(S))a.push(LIMIT_CHOICE);return a}
+
+/* ===== 判定 ===== */
+function avgSleep(S){return S.slpSamples.length?S.slpSamples.reduce((a,b)=>a+b,0)/S.slpSamples.length:7}
+function judge(S){
+  const c=S.cnt;
+  if(S.dropout)return 'limitbreak';
+  if(S.credits<124)return 'forever';
+  const avg=avgSleep(S);
+  if(S.credits>=136&&S.job>=100&&S.soc>=85&&S.money>=300000&&S.hp>=50&&S.mp>=50&&S.collapses===0&&S.limitMonths<=4&&c.ai<=6&&avg>=5.5)return 'legend';
+  const cand=[];const push=(id,v)=>{if(v>0)cand.push([id,v])};
+  const wk=c.baito+c.intern;
+  push('shachiku',wk>=54?wk/54:0);
+  push('paripi',S.soc>=50&&(c.drink+c.date)>=34&&S.money<40000?1+(c.drink+c.date)/70:0);
+  push('ishiki',S.job>=85&&S.soc<=35?1.2+(100-S.soc)/200:0);
+  push('love',c.date>=24?c.date/24*1.1:0);
+  push('parent',S.parent>=8?.9+S.parent*.04:0);
+  push('ai',c.ai>=20?c.ai/20*1.15:0);
+  push('neru',c.sleep>=30?c.sleep/30*1.15:0);
+  push('limitbreak',(S.limitMonths>=22||S.collapses>=2)?1.05+S.collapses*.1:0);
+  if(S.job>=85&&S.money>=100000&&S.soc>=60&&S.hp>=40&&S.mp>=40)push('winner',1.3);
+  push('miracle',S.credits<=131?1:.6);
+  cand.sort((a,b)=>b[1]-a[1]);
+  return cand[0][0];
+}
+function calcDegree(S){
+  const avg=avgSleep(S);
+  let d=12+S.limitMonths*2+S.collapses*9+Math.max(0,6.5-avg)*8+(S.money<0?10:S.money<20000?6:0)+Math.max(0,124-S.credits)*.5+Math.min(10,S.cnt.sns*.6)+S.parent*2+S.limitFailCnt*.7;
+  if(S.credits>=124&&S.money>=100000)d-=8;
+  return clamp(Math.round(d),0,100);
+}
+function calcScore(S,id){
+  const bonus={legend:5000,winner:2000,miracle:800,shachiku:500,paripi:300,ishiki:500,love:300,parent:100,ai:100,neru:300,limitbreak:-500,forever:-1500}[id]||0;
+  const sc=Math.min(S.credits,140)*30+S.job*20+S.soc*15+clamp(S.money,-100000,500000)/100+(S.hp+S.mp)*5-S.collapses*300-S.limitMonths*20+bonus;
+  return Math.max(0,Math.round(sc));
+}
+function summaryLines(S,id){
+  const c=S.cnt,avg=avgSleep(S),L=[];
+  const add=(cond,t,w=1)=>{if(cond)L.push([t,w])};
+  add(c.baito>=28,'あなたは大学に通っていたというより、バイトの合間に授業を受けていました。',2);
+  add(avg<5.5,'卒業証書を手に入れましたが、代わりに睡眠時間を失いました。',2);
+  add(S.money<20000,'大学生活4年間で最も成長したのは、クレジットカードの利用額でした。',2);
+  add(c.sns>=12,'スマホのスクリーンタイムは、学業に使った時間の3倍でした。',1);
+  add(c.drink>=16,'肝臓は先に卒業しましたが、あなたはまだ飲み足りない顔をしています。',1);
+  add(c.ai>=10,'AIと過ごした時間は、友達と過ごした時間より長いかもしれません。',1);
+  add(c.date>=14,'恋愛偏差値だけは、学内トップクラスでした。',1);
+  add(c.study>=34,'出席率だけは教授に覚えられていました。',1);
+  add(S.soc<=25,'学食でひとりを堪能するスキルが、極まりました。',1);
+  add(S.job>=80,'面接官の顔は忘れても、志望動機だけは今も暗唱できます。',1);
+  add(S.collapses>=1,`体力が尽きた回数は${S.collapses}回。人はそれを「経験値」と呼びます。`,1);
+  add(S.parent>=3,'実家の冷蔵庫は、あなたの第二の学食でした。',1);
+  add(S.cnt.sleep>=15,'布団との付き合いは、恋人より長く深いものでした。',1);
+  add(S.cnt.report>=22,'レポートの文字数だけで、小説が一冊書けました。',1);
+  add(L.length===0,'大学生活は、良くも悪くも「普通」でした。それが一番むずかしいのです。',1);
+  L.sort((a,b)=>b[1]-a[1]+(rnd()-.5));
+  return L.slice(0,3).map(x=>x[0]);
+}
+/* ===== Supabase（オンラインランキング） =====
+   下の2つに Supabase の「Project URL」と「Publishable key」を入れる。
+   空のままなら、ランキングは使わずに遊べる（記録はこの端末のハイスコアのみ）。 */
+const SUPABASE_URL='https://gwwisjzihqkzpstaemwj.supabase.co';
+const SUPABASE_KEY='sb_publishable_S33JUQHEPbG8_l2WgBQjSQ_vnXCkRB-';
+const SB_ON=!!(SUPABASE_URL&&SUPABASE_KEY);
+const sbH=()=>({apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'});
+async function sbSave(name,score){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/scores',{method:'POST',headers:{...sbH(),Prefer:'return=minimal'},body:JSON.stringify({name:String(name).slice(0,8),score:Math.round(score)})});
+  if(!r.ok)throw new Error('save '+r.status);
+}
+async function sbTop(n=10){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/scores?select=name,score&order=score.desc&limit='+n,{headers:sbH()});
+  if(!r.ok)throw new Error('load '+r.status);
+  return r.json();
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rankHTML(rows,me){
+  if(!rows.length)return '<div style="font-size:13px;color:#5a5478">まだ記録がありません。一番乗りを目指そう！</div>';
+  let hit=false;
+  return '<ol>'+rows.map(r=>{const mine=me&&!hit&&r.name===me.name&&r.score===me.score;if(mine)hit=true;return `<li${mine?' style="background:#ffe9b8;font-weight:bold"':''}>${comma(r.score)}pt　${esc(r.name)}${mine?'　← あなた':''}</li>`}).join('')+'</ol>';
+}
+async function loadRank(el,me){
+  if(!SB_ON){el.innerHTML='<div style="font-size:13px;color:#5a5478">オンラインランキングは未設定です。</div>';return}
+  el.textContent='読み込み中…';
+  try{el.innerHTML=rankHTML(await sbTop(10),me)}catch(e){el.innerHTML='<div style="font-size:13px;color:#a02030">ランキングを読み込めませんでした。通信状況を確認してください。</div>'}
+}
+/* ===== 画面・描画ループ ===== */
+const SCENE_MAP={
+  campus:{scene:'campus',pose:'idle',outfit:'casual'},
+  class:{scene:'class',pose:'idle',outfit:'casual'},
+  desk:{scene:'room',room:'desk',pose:'type',outfit:'casual'},
+  phone:{scene:'room',room:'phone',night:true,pose:'phone',outfit:'pajamas'},
+  bed:{scene:'bed',pose:'lie',outfit:'pajamas'},
+  konbini:{scene:'konbini',pose:'idle',outfit:'apron'},
+  office:{scene:'office',pose:'type',outfit:'office'},
+  interview:{scene:'interview',pose:'idle',outfit:'suit'},
+  cafe:{scene:'cafe',pose:'idle',outfit:'casual'},
+  izakaya:{scene:'izakaya',pose:'mug',outfit:'casual'},
+};
+const STAGE={scene:'campus',fx:null};
+let frame=0,lastT=0,gameToken=0,queue=[],planResolve=null;
+const CVS=[],ctxMap=new WeakMap();
+function regCanvas(id,specFn){CVS.push({id,specFn})}
+function loop(ts){
+  if(ts-lastT>85){
+    lastT=ts;frame++;
+    for(const cv of CVS){
+      const el=document.getElementById(cv.id);if(!el||el.offsetParent===null)continue;
+      let c=ctxMap.get(el);if(!c){c=el.getContext('2d');ctxMap.set(el,c)}
+      const sp=cv.specFn();if(!sp)continue;sp.f=frame;renderScene(c,sp);
+    }
+  }
+  requestAnimationFrame(loop);
+}
+function exprFor(S){
+  if(S.hp<=12||S.mp<=12)return 'dead';
+  if(isLimit(S))return S.hp<S.mp?'tired':'panic';
+  if(S.hp<40)return 'tired';
+  if(S.mp<40)return 'sad';
+  if(S.mp>=75&&S.hp>=60)return 'happy';
+  return 'normal';
+}
+function stageSpec(){
+  if(!S)return null;
+  const base=SCENE_MAP[STAGE.scene]||SCENE_MAP.campus;
+  const sp={...base,m:S.m||4,y:S.y||1,hair:S.hair,expr:exprFor(S),dark:isLimit(S)||S.hp<40||S.mp<40,limit:isLimit(S),lover:S.lover,sweat:S.money<5000,fx:STAGE.fx};
+  if(STAGE.scene==='campus'&&S.offer)sp.outfit='suit';
+  if(STAGE.scene==='izakaya'){if(sp.expr!=='dead')sp.expr='happy';sp.blush=true}
+  if(STAGE.scene==='bed')sp.expr='sleep';
+  if(STAGE.scene==='cafe'&&S.lover&&sp.expr!=='dead'&&sp.expr!=='tired')sp.expr='blush';
+  if(STAGE.scene==='desk'&&STAGE.ai)sp.glyph='#4cf0b4';
+  return sp;
+}
+let titleHair=0,titleM=[4,6,10,12][Math.floor(rnd()*4)];
+regCanvas('cv',stageSpec);
+regCanvas('cv-title',()=>({scene:'campus',m:titleM,y:1,hair:HAIRS[titleHair],pose:'wave',expr:'happy',outfit:'casual'}));
+let endSpec=null;regCanvas('cv-end',()=>endSpec);
+let setupHair=0;regCanvas('cv-setup',()=>({scene:'campus',m:4,y:1,hair:HAIRS[setupHair],pose:'cheer',expr:'happy',outfit:'casual'}));
+
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800)}
+function showModal(html,cls=''){const ov=$('#modal');ov.innerHTML=`<div class="card ${cls}">${html}</div>`;ov.classList.add('on');const c=$('.card',ov);if(c)c.scrollTop=0}
+function hideModal(){const ov=$('#modal');ov.classList.remove('on');ov.innerHTML=''}
+function ask(html,cls,choices){
+  return new Promise(res=>{
+    const L='ABCDEFG';
+    const b=choices.map((c,i)=>`<button class="btn ${c.cls||''}" data-i="${i}">${c.letter===false?'':`<span class="l">${L[i]}</span>`}${c.t}</button>`).join('');
+    showModal(html+`<div class="choices">${b}</div>`,cls);
+    if(window.__auto){res(Math.floor(rnd()*choices.length));return}
+    $$('#modal .choices .btn').forEach(el=>el.onclick=()=>{SFX.click();res(+el.dataset.i)});
+    const f=$('#modal .choices .btn');if(f)f.focus({preventScroll:true});
+  });
+}
+const nextBtn=(t='つぎへ')=>[{t,cls:'pink',letter:false}];
+function when(){return `${S.y}年目 ${S.m}月`}
+const head=(label)=>`<div class="ev-head"><span class="ev-tag">【${label}】</span><span>${when()}</span></div>`;
+
+/* ===== ステータス表示 ===== */
+function initStats(){
+  const row=(id,ico,label,gcls,extra='',wide=false)=>`<div class="st${wide?' wide':''}" id="st-${id}"><img class="ico" data-ico="${ico}" alt=""><div class="st-b"><div class="st-l"><span>${label}</span><b id="v-${id}"></b></div><div class="gauge ${gcls}" id="gg-${id}"><i id="g-${id}"></i>${extra}</div><div class="st-s" id="s-${id}"></div></div></div>`;
+  $('#stats').innerHTML=
+    row('hp','heart','体力','hp')+row('mp','mind','メンタル','mp')+
+    `<div class="st" id="st-money"><img class="ico" data-ico="coin" alt=""><div class="st-b"><div class="st-l"><span>所持金</span><b id="v-money"></b></div><div class="st-s" id="s-money"></div></div></div>`+
+    `<div class="st" id="st-cr"><img class="ico" data-ico="book" alt=""><div class="st-b"><div class="st-l"><span>取得単位</span><b id="v-cr"></b></div><div class="gauge cr"><i id="g-cr"></i></div><div class="mbar"><span>出席<div class="gauge cr"><i id="g-att"></i></div></span><span>レポ<div class="gauge cr"><i id="g-rep"></i></div></span></div></div></div>`+
+    row('job','case','就活進捗','jb')+row('soc','love','交友・恋愛','sc')+
+    row('slp','moon','睡眠（1日あたり）','sl','<u style="left:60%;width:20%"></u>',true);
+  $$('#stats img[data-ico]').forEach(i=>i.src=iconURL(i.dataset.ico));
+}
+function renderStats(){
+  if(!S)return;
+  const set=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v};
+  const w=(id,p)=>{const e=$('#'+id);if(e)e.style.width=clamp(p,0,100)+'%'};
+  set('v-hp',S.hp+'/100');w('g-hp',S.hp);set('v-mp',S.mp+'/100');w('g-mp',S.mp);
+  $('#gg-hp').classList.toggle('low',S.hp<=30);$('#gg-mp').classList.toggle('low',S.mp<=30);
+  set('v-money',yen(S.money));$('#v-money').classList.toggle('neg',S.money<0);
+  set('s-money','生活費 -'+yen(S.D.living)+'/月'+(S.wage>1?' ・時給UP中':''));
+  set('v-cr',S.credits+'/124');w('g-cr',S.credits/124*100);w('g-att',S.att/70*100);w('g-rep',S.rep/70*100);
+  set('v-job',S.job+'%');w('g-job',S.job);set('s-job',S.offer?'内定獲得！':(S.t<24?'3年の春から解禁':''));
+  set('v-soc',S.soc+'');w('g-soc',S.soc);set('s-soc',S.lover?'恋人あり':'恋人なし');
+  set('v-slp',S.slpNow.toFixed(1)+'h');w('g-slp',S.slpNow/10*100);
+  const c=cal(S.t);S.y=c.y;S.m=c.m;
+  $('#hud-date').textContent=`${S.y}年目 ${S.m}月`;
+  const sea=['春','夏','秋','冬'][seasonOf(S.m)];
+  $('#hud-sea').textContent=`${sea} ・ ${cls(S)?'授業あり':'休み期間'} ・ あと${48-S.t}か月`;
+  $$('#tl i').forEach((e,i)=>{e.classList.toggle('fut',i>S.t);e.classList.toggle('now',i===S.t)});
+  previewSleep();
+}
+function previewSleep(){
+  if(!S)return;
+  let sum=S.mSlp;for(const q of queue){const e=q.w?q.w.e:actionDef(S,q.id).e;sum+=e.slp||0}
+  const v=clamp(7+sum,2,11);
+  const t=queue.length?`予想：今月は ${v.toFixed(1)}時間/日（${v<5?'足りない！':v>=6.5?'回復ゾーン':'ふつう'}）`:'理想は6〜8時間（緑のゾーン）';
+  const e=$('#s-slp');if(e)e.textContent=t;
+}
+function buildTimeline(){$('#tl').innerHTML=Array.from({length:48},(_,i)=>`<i class="y${Math.floor(i/12)+1}${i%12===0&&i?' sep':''}"></i>`).join('')}
+function popDelta(d){
+  const map={hp:'st-hp',mp:'st-mp',money:'st-money',cr:'st-cr',att:'st-cr',rep:'st-cr',job:'st-job',soc:'st-soc',slp:'st-slp'};
+  let n=0;
+  for(const k in d){const id=map[k];const host=id&&$('#'+id);if(!host||typeof d[k]!=='number')continue;
+    const v=d[k];const el=document.createElement('span');el.className='fd '+(v>0?'up':'dn');
+    el.textContent=(v>0?'+':'')+(k==='money'?yen(v):k==='slp'?v+'h':v)+(k==='att'?' 出席':k==='rep'?' レポ':k==='cr'?' 単位':'');
+    el.style.top=(-6+n*0)+'px';el.style.animationDelay=(n*0.08)+'s';host.appendChild(el);setTimeout(()=>el.remove(),1500);n++}
+}
+function updateLimitFX(announce){
+  const on=isLimit(S);
+  document.body.classList.toggle('limit',on);$('#stage').classList.toggle('limit',on);
+  if(on){
+    if(announce||!S.wasLimit){$('#warn').innerHTML=`<b>限界モード</b>${pick(WARNINGS)}`;if(!S.wasLimit)SFX.alarm()}
+  }
+  S.wasLimit=on;
+}
+
+/* ===== 行動パネル ===== */
+function buildActs(){
+  const html=[];
+  for(const id of ACT_ORDER){
+    const d=actionDef(S,id),why=availability(S,id);
+    const r=S.recent[id]||0,fm=Math.max(.55,1-.08*Math.max(0,r-1));
+    html.push(`<button class="act" data-id="${id}" ${why?'disabled':''}><span class="tile" style="background:${d.col}">${d.tile}</span><span><span class="nm">${d.name}</span><span class="chips">${hintChips(d.e)}</span>${why?`<span class="why">${why}</span>`:''}${!why&&fm<.85?'<span class="tired">マンネリ中…効果ダウン</span>':''}</span><span class="cnt"></span></button>`);
+  }
+  if(isLimit(S)){S.weirdNow=weirdPicks();
+    S.weirdNow.forEach((w,i)=>html.push(`<button class="act weird" data-w="${i}"><span class="tile">？</span><span><span class="nm">${w.name}</span><span class="chips">${hintChips(w.e)}</span></span><span class="cnt"></span></button>`))}
+  $('#acts').innerHTML=html.join('');
+}
+function qDef(q){if(q.w)return{name:q.w.name,tile:'？',col:'#e0203a'};const d=actionDef(S,q.id);return d}
+function renderQueue(){
+  const s=[];
+  for(let i=0;i<3;i++){
+    const q=queue[i];
+    if(q){const d=qDef(q);s.push(`<button class="slot f" data-i="${i}" aria-label="${d.name}を取り消す"><span class="tile" style="background:${d.col}">${d.tile}</span><span class="n">${d.name}</span></button>`)}
+    else s.push(`<div class="slot">空き ${i+1}</div>`);
+  }
+  $('#queue').innerHTML=s.join('');
+  $$('#queue .slot.f').forEach(b=>b.onclick=()=>{queue.splice(+b.dataset.i,1);SFX.click();renderQueue()});
+  $$('#acts .act').forEach(b=>{
+    const n=queue.filter(q=>b.dataset.w!==undefined?(q.w&&q.wi===+b.dataset.w):(q.id===b.dataset.id)).length;
+    b.classList.toggle('sel',n>0);b.querySelector('.cnt').textContent=n||'';
+  });
+  const go=$('#go');go.disabled=queue.length<3;go.textContent=queue.length<3?`あと${3-queue.length}つ選ぼう`:'今月を過ごす！';
+  previewSleep();
+}
+function planPhase(){
+  return new Promise(res=>{
+    planResolve=res;queue=[];sync();$('.col-r').classList.remove('busy');if(innerWidth<900&&S.t>0)setTimeout(()=>{const a=$('.col-r');if(a)window.scrollTo({top:a.getBoundingClientRect().top+scrollY-8,behavior:'smooth'})},50);STAGE.scene='campus';STAGE.ai=false;
+    buildActs();updateLimitFX(true);renderStats();renderQueue();
+    $('#bubble').classList.remove('on');$('#stag').style.display='none';
+    if(isLimit(S))$('#act-hint').textContent='限界モード中！行動の失敗率UP。赤い「？」は変な選択肢。';
+    else $('#act-hint').textContent='タップで追加。下の枠をタップで取り消し。同じ行動の連続は効果ダウン。';
+    if(window.__auto){autoPlan()}
+  });
+}
+function autoPlan(){
+  const ids=ACT_ORDER.filter(id=>!availability(S,id));
+  queue=[];for(let i=0;i<3;i++){queue.push({id:pick(ids)})}
+  const r=planResolve;planResolve=null;if(r)r();
+}
+$('#acts').addEventListener('click',e=>{
+  const b=e.target.closest('.act');if(!b||b.disabled)return;
+  if(queue.length>=3){toast('3つ選択済み。枠をタップで取り消せます');return}
+  if(b.dataset.w!==undefined){const i=+b.dataset.w;queue.push({w:S.weirdNow[i],wi:i})}
+  else queue.push({id:b.dataset.id});
+  SFX.pick();renderQueue();
+});
+$('#go').addEventListener('click',()=>{if(queue.length===3&&planResolve){const r=planResolve;planResolve=null;SFX.click();r()}});
+
+/* ===== 1か月の進行 ===== */
+async function playAction(q){
+  const tok=gameToken;
+  const def=q.w?{name:q.w.name,scene:'campus'}:actionDef(S,q.id);
+  STAGE.scene=def.scene;STAGE.ai=q.id==='ai';
+  const tag=$('#stag');tag.textContent=def.name;tag.style.display='block';$('#bubble').classList.remove('on');
+  SFX.act();await W8(420);if(tok!==gameToken)return;
+  const r=doAction(S,q.w?null:q.id,q.w||null);
+  renderStats();popDelta(r.d);updateLimitFX();
+  const net=(r.d.hp||0)+(r.d.mp||0)+(r.d.money||0)/2000+(r.d.soc||0)+(r.d.rep||0)+(r.d.att||0)+(r.d.job||0);
+  if(r.fail)SFX.bad();else if(r.d.love)SFX.good();else if(net>=0)SFX.coin();else SFX.click();
+  const b=$('#bubble');b.innerHTML=`${r.fail?'<b style="color:#e0203a">【失敗】</b>':''}${r.msg}<div class="chips">${chipsHTML(r.d)}</div>`;b.classList.add('on');
+  await W8(1150);
+}
+async function showCollapse(c){
+  const tok=gameToken;
+  STAGE.scene='bed';STAGE.fx='red';SFX.bad();
+  renderStats();popDelta(c.d);
+  await ask(`${head(c.kind==='hp'?'緊急搬送':'心が折れた')}<h2 class="ev-title">${c.title}</h2><p class="ev-text">${c.text}</p><div class="chips">${chipsHTML(c.d)}</div><div class="ev-comment">${c.c}</div><p style="font-size:13px">（倒れた回数：${S.collapses}回／4回で…）</p>`,'bad shk',nextBtn('起き上がる'));
+  hideModal();STAGE.fx=null;
+  if(tok!==gameToken)return;
+}
+async function runEvent(ev){
+  const tok=gameToken;
+  const label=ev.ch?(ev.tag==='bad'?'緊急イベント':'選択イベント'):({bad:'アクシデント',good:'ラッキー',lucky:'超レア！',secret:'★隠しイベント'}[ev.tag]);
+  const cardCls=ev.tag+(ev.tag==='bad'?' shk':'');
+  const data=evData(S,ev);
+  const log={when:when(),title:ev.title,tag:ev.tag};
+  store.set('gdk_events',(()=>{const a=store.get('gdk_events',[]);if(!a.includes(ev.id))a.push(ev.id);return a})());
+  if(ev.tag==='secret'){S.seen.push(ev.id);S.secrets++}
+  ev.tag==='bad'?SFX.bad():(ev.tag==='good'?SFX.event():SFX.good());
+  let d,comment,pickedTxt='';
+  if(ev.ch){
+    const chs=evChoices(S,ev);
+    const i=await ask(`${head(label)}<h2 class="ev-title">${ev.title}</h2><p class="ev-text">${data.text}</p>`,cardCls,chs.map(c=>({t:c.t,cls:c.weird?'wd':''})));
+    if(tok!==gameToken)return;
+    const ch=chs[i],o=pickOutcome(ch);pickedTxt=ch.t;
+    d=applyEff(S,o.e);comment=o.c;
+  }else{d=applyEff(S,data.e);comment=data.c}
+  renderStats();popDelta(d);updateLimitFX();
+  log.pick=pickedTxt;log.c=comment;log.d=chipsHTML(d);S.evLog.push(log);
+  await ask(`${head(label)}<h2 class="ev-title">${ev.title}</h2><p class="ev-text">${pickedTxt?`あなたの選択：<b>${pickedTxt}</b>`:data.text}</p><div class="chips">${chipsHTML(d)}</div><div class="ev-comment">${comment}</div>`,cardCls.replace(' shk',''),nextBtn(ev.tag==='bad'?'ぐぬぬ…':'つぎへ'));
+  hideModal();
+}
+async function parentBail(){
+  const d=applyEff(S,{money:60000,mp:-8,parent:1});renderStats();popDelta(d);SFX.coin();
+  S.evLog.push({when:when(),title:'親に泣きつく',tag:'bad',c:'財布の中身が尽き、親に連絡した。',d:chipsHTML(d)});
+  await ask(`${head('緊急イベント')}<h2 class="ev-title">残高がヤバい</h2><p class="ev-text">所持金がマイナスになっていた。震える手で、母にLINEした。「ごめん、今月ちょっと…」</p><div class="chips">${chipsHTML(d)}</div><div class="ev-comment">返信は秒速で来た。「何に使ったの？」の一言が、胸に刺さる。</div>`,'bad',nextBtn('反省する'));
+  hideModal();
+}
+async function showSemester(){
+  const rec=semesterEnd(S);renderStats();popDelta({cr:rec.cr});
+  const sem=S.m===7?'前期':'後期';
+  const left=8-S.semHist.length,remain=124-S.credits;
+  const cm=rec.cr>=19?'ほぼフル単。教授も二度見する成績。':rec.cr>=15?'まずまず。このペースなら卒業圏内。':rec.cr>=10?'じわじわ足りない。次の学期が勝負。':rec.cr>=5?'成績表をそっと閉じた。':'「単位とは何か」を哲学する学期だった。';
+  let pace;
+  if(remain<=0)pace='卒業要件の124単位をクリア！あとは自由。';
+  else if(left<=0)pace='これが最後の学期…。';
+  else{const need=Math.ceil(remain/left);pace=need>20?`あと${left}学期で${remain}単位。1学期${need}単位が必要…かなり厳しい。`:`あと${left}学期で${remain}単位。1学期あたり約${need}単位が目標。`}
+  SFX.fan();
+  await ask(`${head('学期末')}<h2 class="ev-title">${S.y}年目 ${sem} 成績発表</h2><div class="res"><div><span>出席点</span><b>${rec.att} / 70</b></div><div><span>レポート点</span><b>${rec.rep} / 70</b></div>${rec.pen?`<div><span>AI使用の疑義ペナルティ</span><b style="color:#e0203a">-${rec.pen}単位</b></div>`:''}<div><span>今学期の取得単位</span><b>+${rec.cr}</b></div><div><span>累計</span><b>${S.credits} / 124</b></div></div><div class="ev-comment">${cm}</div><p style="font-size:13px">${pace}</p>`,'sys',nextBtn('次の学期へ'));
+  hideModal();
+}
+async function runMonth(){
+  const tok=gameToken;
+  const acts=queue.slice();queue=[];$('.col-r').classList.add('busy');if(innerWidth<900)window.scrollTo({top:0,behavior:FAST()?'auto':'smooth'});
+  let collapsed=false;
+  for(const q of acts){
+    if(collapsed||tok!==gameToken)break;
+    await playAction(q);
+    const col=checkCollapse(S);if(col){await showCollapse(col);collapsed=true}
+  }
+  if(tok!==gameToken)return;
+  STAGE.scene='campus';STAGE.ai=false;$('#bubble').classList.remove('on');$('#stag').style.display='none';
+  if(!collapsed&&S.collapses<4){
+    for(const ev of rollEvents(S)){
+      if(tok!==gameToken)return;
+      await runEvent(ev);
+      const col=checkCollapse(S);if(col){await showCollapse(col);collapsed=true;break}
+    }
+  }
+  const me=monthEnd(S);renderStats();popDelta(me.d);
+  const b=$('#bubble');b.innerHTML=`<b>${S.m}月おわり</b>　生活費 ${yen(-S.D.living)}。${me.notes.join('。')}${me.notes.length?'。':''}<div class="chips">${chipsHTML(me.d)}</div>`;b.classList.add('on');
+  await W8(1500);b.classList.remove('on');
+  const col2=checkCollapse(S);if(col2){await showCollapse(col2)}
+  if(S.money<=-20000)await parentBail();
+  if(S.m===7||S.m===1)await showSemester();
+  if(S.collapses>=4){
+    S.dropout=true;
+    await ask(`${head('限界突破')}<h2 class="ev-title">もう、無理…</h2><p class="ev-text">4度目の限界。大学の門の前で立ち止まり、そっと休学届を握りしめた。</p><div class="ev-comment">体力もメンタルも、もう「限界」の向こう側にいる。</div>`,'bad shk',nextBtn('結果を見る'));
+    hideModal();
+  }
+  if(tok!==gameToken)return;
+  S.t++;if(S.t<48)sync();
+}
+
+/* ===== 入学イベント〜ゲーム全体 ===== */
+async function intro(){
+  const tok=gameToken;
+  const i=await ask(`${head('入学式')}<h2 class="ev-title">大学生活のはじまり</h2><p class="ev-text">${S.name}さん、入学おめでとう！桜の下、サークルの勧誘ビラが雪崩のように押し寄せてくる。さて、どうする？</p>`,'sys',[
+    {t:'テニスサークルに入る（楽しそう…？）'},{t:'文化系サークルに入る（落ち着く）'},{t:'無所属で過ごす（自由…）'},{t:'バイトに全振りする（お金大事）'}]);
+  if(tok!==gameToken)return;
+  const opts=[
+    {e:{soc:8,mp:4,money:-5000},c:'新歓で「連絡先交換しよう」を12回言った。顔と名前は3人しか覚えていない。',k:'tennis'},
+    {e:{mp:8,soc:3},c:'同好の士と語り合う夜。居心地は抜群。',k:'bunka'},
+    {e:{hp:8,soc:-3},c:'時間はたっぷりある。友達はまだいない。',k:'none'},
+    {e:{money:30000,hp:-8,soc:-2},c:'初月から財布が潤った。目の下のクマは気のせい。',k:'baito'}][i];
+  S.circle=opts.k;const d=applyEff(S,opts.e);renderStats();popDelta(d);SFX.good();
+  await ask(`${head('入学式')}<h2 class="ev-title">大学生活のはじまり</h2><p class="ev-text">全48ヶ月、毎月3つの行動を選んで、<b>124単位</b>を取って無事に卒業しよう。</p><div class="chips">${chipsHTML(d)}</div><div class="ev-comment">${opts.c}</div>`,'sys',nextBtn('大学生活スタート！'));
+  hideModal();
+}
+async function startGame(name,diff,hairIdx){
+  gameToken++;const tok=gameToken;
+  S=mkState(name,diff,hairIdx);sync();queue=[];STAGE.scene='campus';STAGE.fx=null;
+  document.body.classList.remove('limit');$('#stage').classList.remove('limit');
+  hideModal();show('s-game');initStats();buildTimeline();renderStats();renderQueue();$('#acts').innerHTML='';
+  await intro();if(tok!==gameToken)return;
+  while(S.t<48&&!S.dropout){
+    await planPhase();if(tok!==gameToken)return;
+    await runMonth();if(tok!==gameToken)return;
+  }
+  finish();
+}
+
+/* ===== エンディング ===== */
+function comma(n){return Math.round(n).toLocaleString('ja-JP')}
+function endArt(id){
+  const base={m:3,y:4,hair:S.hair,pose:'idle',expr:'normal',outfit:'gown'};
+  const A={
+    legend:{scene:'campus',pose:'cheer',expr:'happy',fx:'gold'},
+    winner:{scene:'campus',pose:'cheer',expr:'happy',fx:'confetti'},
+    miracle:{scene:'campus',pose:'cheer',expr:'panic',fx:'confetti',sweat:true},
+    forever:{scene:'campus',expr:'sad',fx:'rain',outfit:'casual',m:6,dark:true},
+    shachiku:{scene:'office',pose:'type',expr:'tired',outfit:'office',dark:true,m:4},
+    paripi:{scene:'izakaya',pose:'mug',expr:'happy',outfit:'casual',blush:true},
+    ishiki:{scene:'interview',expr:'happy',outfit:'suit'},
+    love:{scene:'cafe',expr:'blush',outfit:'casual',lover:true,fx:'spark'},
+    parent:{scene:'room',room:'desk',pose:'idle',expr:'happy',outfit:'pajamas'},
+    ai:{scene:'room',room:'desk',pose:'type',expr:'normal',outfit:'casual',glyph:'#4cf0b4',dark:true},
+    limitbreak:{scene:'campus',expr:'dead',fx:'red',outfit:'casual',dark:true,limit:true,m:12},
+    neru:{scene:'bed',dark:false},
+  }[id];
+  return {...base,...A};
+}
+function shareText(S,id,deg,score,comment){
+  const e=END[id];
+  return `【限界大学生 ～卒業できる気がしない～】\n${S.name}の大学生活：${e.n}\n限界大学生度 ${deg}% ／ スコア ${comma(score)}pt\n取得単位 ${S.credits}/124 ・所持金 ${yen(S.money)} ・総睡眠 ${comma(S.totalSleep)}時間\nバイト${S.cnt.baito}回 ／ 飲み会${S.cnt.drink}回 ／ AIに頼った${S.cnt.ai}回\n「${comment}」\n#限界大学生`;
+}
+function finish(){
+  const id=judge(S),deg=calcDegree(S),score=calcScore(S,id);
+  const lines=summaryLines(S,id);
+  const zk=store.get('gdk_zukan',{});const first=!zk[id];
+  zk[id]={count:((zk[id]||{}).count||0)+1,best:Math.max((zk[id]||{}).best||0,score)};store.set('gdk_zukan',zk);
+  const hi=store.get('gdk_hi',[]);hi.push({name:S.name,score,end:id,diff:S.diff,date:new Date().toLocaleDateString('ja-JP')});
+  hi.sort((a,b)=>b.score-a.score);const rank=hi.findIndex(h=>h.score===score&&h.name===S.name)+1;store.set('gdk_hi',hi.slice(0,10));
+  const e=END[id];
+  const comment=e.comment;
+  const share=shareText(S,id,deg,score,lines[0]||comment);
+  document.body.classList.remove('limit');hideModal();
+  endSpec=endArt(id);
+  const degCol=deg>=70?'#e0203a':deg>=40?'#ff9f43':'#3ddc97';
+  const rows=[['最終取得単位',`${S.credits} / 124`],['最終所持金',yen(S.money)],['総睡眠時間',`${comma(S.totalSleep)} 時間`],['アルバイト回数',`${S.cnt.baito} 回`],['飲み会参加回数',`${S.cnt.drink} 回`],['AIに頼った回数',`${S.cnt.ai} 回`],['就活進捗',`${S.job}%${S.offer?'（内定）':''}`],['交友・恋愛',`${S.soc}`],['限界モードの月数',`${S.limitMonths} か月`],['倒れた回数',`${S.collapses} 回`]];
+  $('#end-box').innerHTML=`
+   <div class="end-sub">— ENDING ${END_ORDER.indexOf(id)+1} / 12 —${first?'<span class="new">NEW!</span>':''}</div>
+   <div style="text-align:center"><div class="end-name" style="color:#fff;display:inline-block;border-bottom:8px solid ${e.col};padding:0 8px 2px">${e.n}</div></div>
+   <div class="cv-wrap"><canvas id="cv-end" class="pix" width="240" height="140"></canvas></div>
+   <div class="px" style="margin-top:14px">
+    <div class="degree"><div class="row"><span>限界大学生度</span><b style="color:${degCol}">${deg}%</b></div><div class="gauge" style="--c:${degCol}"><i style="width:${deg}%;background-color:${degCol}"></i></div></div>
+    <div class="score">最終スコア <b>${comma(score)}</b> pt${rank&&rank<=10?`　<small style="font-size:14px">（ハイスコア ${rank}位）</small>`:''}</div>
+    <div class="endgrid">${rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+    <div class="review"><b>【総評】</b><br>${comment}${lines.map(l=>`<br>${l}`).join('')}</div>
+    <div class="hs" style="margin:10px 0"><h3>世界ランキング TOP10 <span id="rank-st" style="font-size:12px;font-weight:normal"></span></h3><div id="rank-box"></div></div>
+    <label for="share-t" style="font-size:13px">友達に見せよう（コピーして共有）</label>
+    <textarea id="share-t" class="share" readonly>${share}</textarea>
+    <div class="btns"><button class="btn mint" id="e-copy">結果をコピー</button><button class="btn pink" id="e-again">もう一度プレイ</button><button class="btn blue" id="e-zukan">エンディング図鑑</button><button class="btn" id="e-title">タイトルへ</button></div>
+   </div>`;
+  show('s-end');
+  id==='forever'||id==='limitbreak'?SFX.sad():SFX.fan();
+  $('#e-copy').onclick=()=>copyText(share);
+  $('#e-again').onclick=()=>show('s-setup');
+  $('#e-zukan').onclick=()=>{renderZukan();show('s-zukan')};
+  $('#e-title').onclick=()=>{renderTitle();show('s-title')};
+  $('#share-t').onclick=function(){this.select()};
+  submitScore(S.name,score);
+}
+async function submitScore(name,score){
+  const box=$('#rank-box'),st=$('#rank-st');
+  if(!SB_ON){box.innerHTML='<div style="font-size:13px;color:#5a5478">オンラインランキングは未設定です。</div>';return}
+  try{st.textContent='（送信中…）';await sbSave(name,score);st.textContent='（スコアを記録しました）'}catch(e){st.textContent='（記録に失敗しました）'}
+  loadRank(box,{name:name.slice(0,8),score:Math.round(score)});
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);toast('コピーしました！友達に送ろう');return}catch(e){}
+  try{const ta=$('#share-t');ta.removeAttribute('readonly');ta.select();const ok=document.execCommand&&document.execCommand('copy');ta.setAttribute('readonly','');if(ok){toast('コピーしました！');return}}catch(e){}
+  toast('下の文章を長押し・選択してコピーしてね');const ta=$('#share-t');if(ta)ta.select();
+}
+
+/* ===== 図鑑・タイトル・セットアップ ===== */
+function renderZukan(){
+  const zk=store.get('gdk_zukan',{}),evs=store.get('gdk_events',[]);
+  const n=END_ORDER.filter(id=>zk[id]).length;
+  $('#z-sum').innerHTML=`<b>エンディング ${n} / 12</b>　・　イベント発見 ${evs.length} / ${EV.length}<div style="font-size:12px;margin-top:4px;color:#5a5478">ひとつだけ「？？？」の隠しエンディングがあります。</div>`;
+  $('#z-grid').innerHTML=END_ORDER.map(id=>{
+    const e=END[id],z=zk[id];
+    if(!z)return `<div class="zc lock"><div class="zn">${e.hid?'★ ？？？':'？？？'}</div><div class="zd">ヒント：${e.hint}</div></div>`;
+    return `<div class="zc"><div class="bar" style="background:${e.col}"></div><div class="zn">${e.n}</div><div class="zd">${e.desc}</div><div class="zs">到達 ${z.count}回 ・ 最高 ${comma(z.best)}pt</div></div>`;
+  }).join('');
+}
+function renderTitle(){
+  if(document.getElementById('t-rank'))loadRank($('#t-rank'));
+  const hi=store.get('gdk_hi',[]).slice(0,5);
+  $('#t-hs').innerHTML=`<h3>ハイスコア</h3>${hi.length?`<ol>${hi.map(h=>`<li>${comma(h.score)}pt　${h.name}（${END[h.end].n.replace('END','')}／${DIFF[h.diff].name}）</li>`).join('')}</ol>`:'<div style="font-size:13px;color:#5a5478">まだ記録がありません。卒業を目指そう！</div>'}`;
+}
+let selDiff='normal';
+function initSetup(){
+  $('#hairs').innerHTML=HAIRS.map((c,i)=>`<button class="hair" style="background:${c}" data-i="${i}" aria-label="髪の色${i+1}" aria-pressed="${i===setupHair}"></button>`).join('');
+  $$('#hairs .hair').forEach(b=>b.onclick=()=>{setupHair=+b.dataset.i;$$('#hairs .hair').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===setupHair));SFX.click()});
+  $('#diffs').innerHTML=Object.keys(DIFF).map(k=>`<button class="opt" data-k="${k}" aria-pressed="${k===selDiff}"><b>${DIFF[k].name}</b><small>${DIFF[k].desc}</small></button>`).join('');
+  $$('#diffs .opt').forEach(b=>b.onclick=()=>{selDiff=b.dataset.k;$$('#diffs .opt').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===selDiff));SFX.click()});
+}
+function showHistory(){
+  const rows=S.evLog.slice().reverse().map(l=>`<p><b>${l.when}</b> ${l.title}${l.pick?`（${l.pick}）`:''}<br><span style="color:#4b4568">${l.c||''}</span><div class="chips">${l.d||''}</div></p>`).join('')||'<p>まだイベントは起きていません。</p>';
+  showModal(`${head('履歴')}<h2 class="ev-title">イベント発生履歴</h2><div class="hist">${rows}</div><div class="choices"><button class="btn pink" id="h-close">とじる</button></div>`,'sys');
+  $('#h-close').onclick=()=>{SFX.click();hideModal()};
+}
+
+/* ===== 初期化 ===== */
+function boot(){
+  syncSnd();
+  $('#snd').onclick=()=>{SOUND=!SOUND;store.set('gdk_snd',SOUND);syncSnd();if(SOUND)SFX.click()};
+  $$('[data-go]').forEach(b=>b.onclick=()=>{SFX.click();if(b.dataset.go==='s-title')renderTitle();show(b.dataset.go)});
+  $('#t-start').onclick=()=>{SFX.click();initSetup();show('s-setup');setTimeout(()=>$('#in-name').focus({preventScroll:true}),50)};
+  $('#t-how').onclick=()=>{SFX.click();show('s-how')};
+  $('#t-zukan').onclick=()=>{SFX.click();renderZukan();show('s-zukan')};
+  $('#s-go').onclick=()=>{SFX.good();const nm=$('#in-name').value.trim()||'あなた';startGame(nm,selDiff,setupHair)};
+  $('#in-name').addEventListener('keydown',e=>{if(e.key==='Enter')$('#s-go').click()});
+  $('#b-log').onclick=()=>{if(S){SFX.click();showHistory()}};
+  $('#b-quit').onclick=async()=>{
+    SFX.click();
+    const i=await ask(`${head('確認')}<h2 class="ev-title">ゲームをやめますか？</h2><p class="ev-text">ここまでの進行は保存されません。</p>`,'sys',[{t:'つづける',cls:'pink',letter:false},{t:'タイトルへ戻る',letter:false}]);
+    hideModal();
+    if(i===1){gameToken++;document.body.classList.remove('limit');renderTitle();show('s-title')}
+  };
+  renderTitle();requestAnimationFrame(loop);
+}
+boot();
+</script>
+</body></html>
